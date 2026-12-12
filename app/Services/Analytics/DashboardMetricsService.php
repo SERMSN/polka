@@ -19,9 +19,9 @@ final class DashboardMetricsService
     /**
      * @return array<string, mixed>
      */
-    public function summary(Seller $seller, int $days = 30, ?int $marketplaceId = null): array
+    public function summary(Seller $seller, int $days = 30, ?int $marketplaceId = null, ?CarbonImmutable $endDate = null): array
     {
-        $end = $this->latestDate($seller, $marketplaceId);
+        $end = $endDate ?? $this->latestDate($seller, $marketplaceId);
         $start = $end->subDays($days - 1);
         $previousStart = $start->subDays($days);
         $previousEnd = $start->subDay();
@@ -180,9 +180,9 @@ final class DashboardMetricsService
     /**
      * @return list<array{label: string, revenue: int, percent: float, color: string}>
      */
-    public function revenueStructure(Seller $seller, int $days = 30, ?int $marketplaceId = null): array
+    public function revenueStructure(Seller $seller, int $days = 30, ?int $marketplaceId = null, ?CarbonImmutable $endDate = null): array
     {
-        $end = $this->latestDate($seller, $marketplaceId);
+        $end = $endDate ?? $this->latestDate($seller, $marketplaceId);
         $start = $end->subDays($days - 1);
 
         $rows = DB::table('daily_product_metrics as m')

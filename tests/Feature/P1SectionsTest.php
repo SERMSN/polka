@@ -16,7 +16,9 @@ use App\Models\Seller;
 use App\Models\User;
 use App\Services\Analytics\UnitEconomics;
 use App\Services\Marketplace\SyncMarketplaceAccount;
+use App\Support\Filters\PeriodFilter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 final class P1SectionsTest extends TestCase
@@ -189,5 +191,29 @@ final class P1SectionsTest extends TestCase
         $this->actingAs($user)
             ->get('/seller/'.$seller->public_id.'/unit-economics?marketplace=ozon&period=30')
             ->assertOk();
+    }
+
+    public function test_period_filter_resolves_presets_and_custom_range(): void
+    {
+        $preset = PeriodFilter::fromRequest(Request::create('/x', 'GET', ['period' => '14']));
+        $this->assertFalse($preset->isCustom);
+        $this->assertSame(14, $preset->days());
+        $this->assertSame('Последние 14 дней', $preset->label());
+
+        $custom = PeriodFilter::fromRequest(Request::create('/x', 'GET', ['from' => '2026-11-01', 'to' => '2026-11-20']));
+        $this->assertTrue($custom->isCustom);
+        $this->assertSame(20, $custom->days());
+        $this->assertSame('01.11.2026 — 20.11.2026', $custom->label());
+        $this->assertSame(['from' => '2026-11-01', 'to' => '2026-11-20'], $custom->query());
+
+        $broken = PeriodFilter::fromRequest(Request::create('/x', 'GET', ['from' => '2026-11-20', 'to' => '2026-11-01']));
+        $this->assertFalse($broken->isCustom);
+
+        [$user, $seller] = $this->tenant('Кабинет A', 'client-a');
+
+        $this->actingAs($user)
+            ->get('/seller/'.$seller->public_id.'/unit-economics?from=2026-11-01&to=2026-11-20')
+            ->assertOk()
+            ->assertSee('01.11.2026 — 20.11.2026');
     }
 }

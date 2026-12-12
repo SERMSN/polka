@@ -8,6 +8,7 @@ use App\Models\FinanceTransaction;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Seller;
+use App\Support\Filters\PeriodFilter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -28,14 +29,14 @@ final class SellerReportExportController extends Controller
         $type = (string) $request->query('type', 'orders');
         abort_unless(in_array($type, self::TYPES, true), 404);
 
-        $period = (int) $request->query('period', 30);
-        $period = in_array($period, [7, 30, 90], true) ? $period : 30;
-        $since = now()->subDays($period);
+        $filter = PeriodFilter::fromRequest($request);
+        $since = $filter->from;
+        $until = $filter->to->endOfDay();
 
         [$header, $rows] = match ($type) {
             'products' => $this->products($seller, $since),
-            'finance' => $this->finance($seller, $since),
-            default => $this->orders($seller, $since),
+            'finance' => $this->finance($seller, $since, $until),
+            default => $this->orders($seller, $since, $until),
         };
 
         $filename = sprintf('%s-%s.csv', $type, now()->format('Y-m-d'));
@@ -61,13 +62,13 @@ final class SellerReportExportController extends Controller
     /**
      * @return array{0: list<string>, 1: iterable<int, list<string|int|null>>}
      */
-    private function orders(Seller $seller, \DateTimeInterface $since): array
+    private function orders(Seller $seller, \DateTimeInterface $since, \DateTimeInterface $until): array
     {
         $header = ['Заказ', 'Статус', 'Дата', 'Сумма, ₽', 'Комиссия, ₽', 'Кабинет'];
 
         $query = Order::query()
             ->where('seller_id', $seller->id)
-            ->where('ordered_at', '>=', $since)
+            ->whereBetween('ordered_at', [$since, $until])
             ->with('account')
             ->orderByDesc('ordered_at');
 
@@ -118,13 +119,13 @@ final class SellerReportExportController extends Controller
     /**
      * @return array{0: list<string>, 1: iterable<int, list<string|int|null>>}
      */
-    private function finance(Seller $seller, \DateTimeInterface $since): array
+    private function finance(Seller $seller, \DateTimeInterface $since, \DateTimeInterface $until): array
     {
         $header = ['Операция', 'Тип', 'Дата', 'Сумма, ₽', 'Кабинет', 'Описание'];
 
         $query = FinanceTransaction::query()
             ->where('seller_id', $seller->id)
-            ->where('occurred_at', '>=', $since)
+            ->whereBetween('occurred_at', [$since, $until])
             ->with('account')
             ->orderByDesc('occurred_at');
 

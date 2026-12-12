@@ -8,6 +8,7 @@ use App\Models\FinanceTransaction;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Seller;
+use App\Support\Filters\PeriodFilter;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
 use Filament\Facades\Filament;
@@ -39,17 +40,18 @@ final class ReportsPage extends Page
     protected function getViewData(): array
     {
         $seller = Filament::getTenant();
-        $period = (int) request()->query('period', 30);
-        $period = in_array($period, [7, 30, 90], true) ? $period : 30;
-        $since = now()->subDays($period);
+        $filter = PeriodFilter::fromRequest();
 
         $sellerId = $seller instanceof Seller ? $seller->id : 0;
+        $range = [$filter->from->toDateString(), $filter->to->endOfDay()->toDateTimeString()];
 
         return [
-            'period' => $period,
-            'ordersCount' => Order::query()->where('seller_id', $sellerId)->where('ordered_at', '>=', $since)->count(),
+            'periodLabel' => $filter->label(),
+            'from' => $filter->from->toDateString(),
+            'to' => $filter->to->toDateString(),
+            'ordersCount' => Order::query()->where('seller_id', $sellerId)->whereBetween('ordered_at', $range)->count(),
             'productsCount' => Product::query()->where('seller_id', $sellerId)->count(),
-            'financeCount' => FinanceTransaction::query()->where('seller_id', $sellerId)->where('occurred_at', '>=', $since)->count(),
+            'financeCount' => FinanceTransaction::query()->where('seller_id', $sellerId)->whereBetween('occurred_at', $range)->count(),
         ];
     }
 }

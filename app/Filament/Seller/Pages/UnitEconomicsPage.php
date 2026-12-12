@@ -6,6 +6,7 @@ namespace App\Filament\Seller\Pages;
 
 use App\Models\Product;
 use App\Services\Analytics\UnitEconomics;
+use App\Support\Filters\PeriodFilter;
 use App\Support\Money\Money;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
@@ -104,23 +105,24 @@ final class UnitEconomicsPage extends Page implements HasTable
      */
     public function monthly(Product $product): array
     {
-        return app(UnitEconomics::class)->monthly($product, $this->period());
+        $filter = $this->filter();
+
+        return app(UnitEconomics::class)->monthly($product, $filter->days(), $filter->from, $filter->to);
+    }
+
+    public function filter(): PeriodFilter
+    {
+        return PeriodFilter::fromRequest();
     }
 
     public function period(): int
     {
-        $period = (int) request()->query('period', 30);
-
-        return in_array($period, [7, 30, 90], true) ? $period : 30;
+        return $this->filter()->days();
     }
 
     public function periodLabel(): string
     {
-        return match ($this->period()) {
-            7 => 'за 7 дней',
-            90 => 'за 90 дней',
-            default => 'за 30 дней',
-        };
+        return mb_strtolower($this->filter()->label());
     }
 
     public function marketplaceCode(): ?string
@@ -146,7 +148,10 @@ final class UnitEconomicsPage extends Page implements HasTable
             ->whereNotNull('cost_price')
             ->whereHas(
                 'dailyMetrics',
-                fn (Builder $metrics): Builder => $metrics->where('date', '>=', now()->subDays($this->period())->toDateString()),
+                fn (Builder $metrics): Builder => $metrics->whereBetween('date', [
+                    $this->filter()->from->toDateString(),
+                    $this->filter()->to->toDateString(),
+                ]),
             )
             ->when(
                 $this->marketplaceCode() !== null,
@@ -165,7 +170,12 @@ final class UnitEconomicsPage extends Page implements HasTable
         $products = $this->productsQuery()->get();
 
         return [
-            'summary' => app(UnitEconomics::class)->summary($products, $this->period()),
+            'summary' => app(UnitEconomics::class)->summary(
+                $products,
+                $this->filter()->days(),
+                $this->filter()->from,
+                $this->filter()->to,
+            ),
             'periodLabel' => $this->periodLabel(),
             'marketplaceLabel' => $this->marketplaceLabel(),
             'period' => $this->period(),

@@ -2100,3 +2100,19 @@ body,
         background: color-mix(in srgb, var(--polka-card) 90%, var(--polka-paper));
     }
 }
+
+/* Кнопка периода в шапке */
+button.pdash-tbtn {
+    cursor: pointer;
+}
+
+.pdash-period > span {
+    font-size: 12px;
+    font-weight: 550;
+    white-space: nowrap;
+}
+
+.pdash-period > svg:last-child {
+    width: 11px;
+    height: 11px;
+}

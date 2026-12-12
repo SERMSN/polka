@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Seller\Pages;
 
 use App\Models\Product;
+use App\Support\Filters\PeriodFilter;
 use App\Support\Money\Money;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
@@ -96,7 +97,7 @@ final class PricesPage extends Page implements HasTable
             return 0.0;
         }
 
-        $monthAgo = now()->subDays(30);
+        $monthAgo = PeriodFilter::fromRequest()->from;
         $oldest = $history->firstWhere(fn ($row): bool => $row->recorded_at >= $monthAgo) ?? $history->first();
         $current = (int) $product->price;
 
@@ -139,6 +140,7 @@ final class PricesPage extends Page implements HasTable
         $query = Product::query()->whereHas('priceHistories');
 
         return [
+            'periodLabel' => mb_strtolower(PeriodFilter::fromRequest()->label()),
             'productsCount' => (clone $query)->count(),
             'averagePrice' => (int) (clone $query)->avg('price'),
             'updatedToday' => (clone $query)

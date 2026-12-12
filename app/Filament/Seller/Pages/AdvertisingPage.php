@@ -6,6 +6,7 @@ namespace App\Filament\Seller\Pages;
 
 use App\Models\AdCampaign;
 use App\Models\AdCampaignStat;
+use App\Support\Filters\PeriodFilter;
 use App\Support\Money\Money;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
@@ -39,17 +40,19 @@ final class AdvertisingPage extends Page implements HasTable
 
     public function table(Table $table): Table
     {
-        $since = now()->subDays(30)->toDateString();
+        $filter = PeriodFilter::fromRequest();
+        $since = $filter->from->toDateString();
+        $until = $filter->to->toDateString();
 
         return $table
             ->query(
                 AdCampaign::query()
                     ->with(['account'])
-                    ->withSum(['stats as spend_30' => fn ($query) => $query->where('date', '>=', $since)], 'spend')
-                    ->withSum(['stats as revenue_30' => fn ($query) => $query->where('date', '>=', $since)], 'revenue')
-                    ->withSum(['stats as impressions_30' => fn ($query) => $query->where('date', '>=', $since)], 'impressions')
-                    ->withSum(['stats as clicks_30' => fn ($query) => $query->where('date', '>=', $since)], 'clicks')
-                    ->withSum(['stats as orders_30' => fn ($query) => $query->where('date', '>=', $since)], 'orders_count')
+                    ->withSum(['stats as spend_30' => fn ($query) => $query->whereBetween('date', [$since, $until])], 'spend')
+                    ->withSum(['stats as revenue_30' => fn ($query) => $query->whereBetween('date', [$since, $until])], 'revenue')
+                    ->withSum(['stats as impressions_30' => fn ($query) => $query->whereBetween('date', [$since, $until])], 'impressions')
+                    ->withSum(['stats as clicks_30' => fn ($query) => $query->whereBetween('date', [$since, $until])], 'clicks')
+                    ->withSum(['stats as orders_30' => fn ($query) => $query->whereBetween('date', [$since, $until])], 'orders_count')
             )
             ->columns([
                 TextColumn::make('name')
@@ -143,16 +146,18 @@ final class AdvertisingPage extends Page implements HasTable
      */
     protected function getViewData(): array
     {
-        $since = now()->subDays(30)->toDateString();
+        $filter = PeriodFilter::fromRequest();
+        $range = [$filter->from->toDateString(), $filter->to->toDateString()];
 
-        $spend = (int) AdCampaignStat::query()->where('date', '>=', $since)->sum('spend');
-        $revenue = (int) AdCampaignStat::query()->where('date', '>=', $since)->sum('revenue');
+        $spend = (int) AdCampaignStat::query()->whereBetween('date', $range)->sum('spend');
+        $revenue = (int) AdCampaignStat::query()->whereBetween('date', $range)->sum('revenue');
 
         return [
             'totalSpend' => $spend,
             'totalRevenue' => $revenue,
             'totalDrr' => $revenue > 0 ? (int) round($spend / $revenue * 100) : 0,
             'activeCampaigns' => AdCampaign::query()->where('status', 'active')->count(),
+            'periodLabel' => mb_strtolower($filter->label()),
         ];
     }
 }

@@ -6,6 +6,7 @@ namespace App\Services\Analytics;
 
 use App\Models\DailyProductMetric;
 use App\Models\Product;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 final class UnitEconomics
@@ -71,10 +72,14 @@ final class UnitEconomics
      *
      * @return array<string, mixed>
      */
-    public function monthly(Product $product, int $days = 30): array
+    public function monthly(Product $product, int $days = 30, ?CarbonImmutable $from = null, ?CarbonImmutable $to = null): array
     {
         $metrics = $product->dailyMetrics()
-            ->where('date', '>=', now()->subDays($days)->toDateString())
+            ->when(
+                $from !== null && $to !== null,
+                fn ($query) => $query->whereBetween('date', [$from->toDateString(), $to->toDateString()]),
+                fn ($query) => $query->where('date', '>=', now()->subDays($days)->toDateString()),
+            )
             ->get();
 
         $revenue = (int) $metrics->sum('revenue');

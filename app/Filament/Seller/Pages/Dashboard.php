@@ -8,6 +8,7 @@ use App\Models\Marketplace;
 use App\Models\Seller;
 use App\Services\Analytics\DashboardMetricsService;
 use App\Support\Charts\SvgChart;
+use App\Support\Filters\PeriodFilter;
 use App\Support\Money\Money;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
@@ -53,11 +54,13 @@ final class Dashboard extends BaseDashboard
     {
         $tenant = Filament::getTenant();
         $seller = $tenant instanceof Seller ? $tenant : null;
-        $period = $this->period();
+        $filter = PeriodFilter::fromRequest();
+        $period = $filter->days();
+        $endDate = $filter->isCustom ? $filter->to : null;
         $marketplace = $this->marketplace();
         $service = app(DashboardMetricsService::class);
 
-        $summary = $seller ? $service->summary($seller, $period, $marketplace?->id) : $this->emptySummary($period);
+        $summary = $seller ? $service->summary($seller, $period, $marketplace?->id, $endDate) : $this->emptySummary($period);
         $series = $summary['series'];
         $revenueRubles = array_map(static fn (int $value): float => Money::rubles($value), $series['revenue']);
         $profitRubles = array_map(static fn (int $value): float => Money::rubles($value), $series['profit']);
@@ -77,12 +80,12 @@ final class Dashboard extends BaseDashboard
             'profit' => Money::format($series['profit'][$index] ?? 0),
         ])->values()->all();
 
-        $structure = $seller ? $service->revenueStructure($seller, $period, $marketplace?->id) : [];
+        $structure = $seller ? $service->revenueStructure($seller, $period, $marketplace?->id, $endDate) : [];
 
         return [
             'seller' => $seller,
             'period' => $period,
-            'periodLabel' => $this->periodLabel($period, $summary['period']['end'] ?? null),
+            'periodLabel' => mb_strtolower($filter->label()),
             'marketplace' => $marketplace,
             'accountsCount' => $seller ? $service->accountsCount($seller) : 0,
             'updatedAt' => $this->updatedAt($seller),
