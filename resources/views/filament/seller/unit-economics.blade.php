@@ -41,8 +41,8 @@
             <div class="text-sm font-semibold text-gray-950 dark:text-white">{{ Money::format((int) $summary['revenue']) }}</div>
         </div>
 
-        <div class="mt-3 w-full sm:w-1/2">
-            <div class="flex h-8 w-full overflow-hidden rounded-lg">
+        <div class="mt-3 w-full">
+            <div class="flex h-1 w-full overflow-hidden rounded-full">
                 @foreach ($summary['structure'] as $row)
                     <div
                         style="width: {{ max(0, (int) $row['amount']) / $positiveTotal * 100 }}%; background: {{ $row['color'] }}"

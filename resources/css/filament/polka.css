@@ -2116,3 +2116,8 @@ button.pdash-tbtn {
     width: 11px;
     height: 11px;
 }
+
+/* Кабинет переехал в меню пользователя */
+.fi-sidebar .fi-tenant-menu {
+    display: none !important;
+}

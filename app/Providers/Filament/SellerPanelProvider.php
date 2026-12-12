@@ -11,6 +11,7 @@ use App\Http\Middleware\EnforceImpersonationTtl;
 use App\Http\Middleware\EnsureSellerIsActive;
 use App\Models\Seller;
 use App\Services\Analytics\DashboardMetricsService;
+use Filament\Actions\Action as UserMenuAction;
 use Filament\Enums\ThemeMode;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
@@ -68,6 +69,13 @@ final class SellerPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::SIDEBAR_START, fn (): View => view('filament.sidebar.brand'))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): View => view('filament.sidebar.promo'))
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): View => view('filament.topbar.breadcrumbs'))
+            ->userMenuItems([
+                'profile' => UserMenuAction::make('profile')
+                    ->label('Профиль кабинета')
+                    ->icon('heroicon-o-building-storefront')
+                    ->url(fn (): string => EditSellerProfile::getUrl()),
+            ])
+            ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_BEFORE, fn (): View => view('filament.user-menu.tenant'))
             ->renderHook(PanelsRenderHook::FOOTER, fn (): View => view('filament.footer'))
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, function (): View {
                 $seller = Filament::getTenant();
