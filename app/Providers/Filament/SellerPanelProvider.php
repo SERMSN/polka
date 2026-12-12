@@ -77,7 +77,14 @@ final class SellerPanelProvider extends PanelProvider
             ])
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_BEFORE, fn (): View => view('filament.user-menu.tenant'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): View => view('filament.auth.login-links'))
-            ->renderHook(PanelsRenderHook::FOOTER, fn (): View => view('filament.footer'))
+            ->renderHook(PanelsRenderHook::FOOTER, function (): ?View {
+                // На страницах входа и регистрации футер не нужен.
+                if (Filament::auth()->guest()) {
+                    return null;
+                }
+
+                return view('filament.footer');
+            })
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, function (): View {
                 $seller = Filament::getTenant();
                 $periodEnd = $seller instanceof Seller

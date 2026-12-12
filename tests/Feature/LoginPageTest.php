@@ -18,6 +18,7 @@ final class LoginPageTest extends TestCase
             ->assertSee('Вход в кабинет')
             ->assertSee('Ozon и WB в одном окне')
             ->assertSee('Создать бесплатно')
-            ->assertSee('Посмотреть демо-кабинет');
+            ->assertSee('Посмотреть демо-кабинет')
+            ->assertDontSee('polka-app-footer');
     }
 }
