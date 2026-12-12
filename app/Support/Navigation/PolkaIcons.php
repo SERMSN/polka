@@ -53,6 +53,11 @@ final class PolkaIcons
         return self::svg('<path d="M4 6h16M4 12h16M4 18h10"/>');
     }
 
+    public static function alert(): HtmlString
+    {
+        return self::svg('<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/>');
+    }
+
     public static function calculator(): HtmlString
     {
         return self::svg('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>');

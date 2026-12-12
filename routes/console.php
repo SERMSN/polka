@@ -12,3 +12,7 @@ Artisan::command('inspire', function () {
 Schedule::command('marketplace:sync')
     ->everyThirtyMinutes()
     ->withoutOverlapping();
+
+Schedule::command('alerts:generate')
+    ->dailyAt('06:00')
+    ->withoutOverlapping();
