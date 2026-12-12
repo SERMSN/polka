@@ -8,6 +8,7 @@ use App\Jobs\ProcessMarketplaceWebhookEventJob;
 use App\Models\Marketplace;
 use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceWebhookEvent;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -37,24 +38,29 @@ final class OzonWebhookController
             : null;
 
         $type = (string) (data_get($payload, 'type') ?? data_get($payload, 'event_type') ?? 'unknown');
-        $hash = hash('sha256', json_encode([$type, $payload], JSON_THROW_ON_ERROR));
+        $externalEventId = $this->externalEventId($payload);
 
-        $event = MarketplaceWebhookEvent::query()->firstOrCreate(
-            ['event_hash' => $hash],
-            [
-                'seller_id' => $account?->seller_id,
-                'marketplace_account_id' => $account?->id,
-                'marketplace_id' => $account?->marketplace_id
-                    ?? Marketplace::query()->where('code', 'ozon')->value('id'),
-                'event_type' => $type,
-                'payload' => $payload,
-                'headers' => collect($request->headers->all())
-                    ->except(['x-ozon-secret', 'authorization'])
-                    ->all(),
-                'status' => 'received',
-                'received_at' => now(),
-            ],
-        );
+        $attributes = [
+            'seller_id' => $account?->seller_id,
+            'marketplace_account_id' => $account?->id,
+            'marketplace_id' => $account?->marketplace_id
+                ?? Marketplace::query()->where('code', 'ozon')->value('id'),
+            'event_hash' => hash('sha256', json_encode([$type, $payload], JSON_THROW_ON_ERROR)),
+            'external_event_id' => $externalEventId,
+            'event_type' => $type,
+            'payload' => $payload,
+            'headers' => collect($request->headers->all())
+                ->except(['x-ozon-secret', 'authorization'])
+                ->all(),
+            'status' => 'received',
+            'received_at' => now(),
+        ];
+
+        $keys = $externalEventId !== null && $account !== null
+            ? ['marketplace_account_id' => $account->id, 'external_event_id' => $externalEventId]
+            : ['event_hash' => $attributes['event_hash']];
+
+        $event = $this->firstOrCreate($keys, $attributes);
 
         if ($event->wasRecentlyCreated) {
             ProcessMarketplaceWebhookEventJob::dispatch($event->id);
@@ -65,5 +71,40 @@ final class OzonWebhookController
             'duplicate' => ! $event->wasRecentlyCreated,
             'event_id' => $event->id,
         ]);
+    }
+
+    /**
+     * Ozon присылает идентификатор доставки в разных полях в зависимости от типа события.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function externalEventId(array $payload): ?string
+    {
+        $value = data_get($payload, 'event_id')
+            ?? data_get($payload, 'eventId')
+            ?? data_get($payload, 'message_id')
+            ?? data_get($payload, 'messageId');
+
+        if (! is_scalar($value)) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+
+        return $value === '' ? null : $value;
+    }
+
+    /**
+     * @param  array<string, mixed>  $keys
+     * @param  array<string, mixed>  $attributes
+     */
+    private function firstOrCreate(array $keys, array $attributes): MarketplaceWebhookEvent
+    {
+        try {
+            return MarketplaceWebhookEvent::query()->firstOrCreate($keys, $attributes);
+        } catch (UniqueConstraintViolationException) {
+            // Параллельная доставка того же события: строку уже создал другой запрос.
+            return MarketplaceWebhookEvent::query()->where($keys)->firstOrFail();
+        }
     }
 }

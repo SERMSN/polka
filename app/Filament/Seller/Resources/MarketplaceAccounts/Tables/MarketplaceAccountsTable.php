@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Seller\Resources\MarketplaceAccounts\Tables;
 
+use App\Jobs\ProcessMarketplaceWebhookEventJob;
 use App\Models\MarketplaceAccount;
 use App\Services\Marketplace\MarketplaceClientFactory;
 use App\Services\Marketplace\ReconcileMarketplaceAccount;
@@ -185,6 +186,30 @@ final class MarketplaceAccountsTable
                             'runs' => $record->syncRuns()->latest()->limit(10)->get(),
                         ])),
 
+                    Action::make('retryWebhookEvents')
+                        ->label('Повторить ошибки')
+                        ->icon('heroicon-o-arrow-path-rounded-square')
+                        ->color('warning')
+                        ->visible(fn (MarketplaceAccount $record): bool => $record->webhookEvents()
+                            ->where('status', 'failed')
+                            ->exists())
+                        ->requiresConfirmation()
+                        ->modalHeading('Повторить обработку webhook-событий')
+                        ->modalDescription('События со статусом «failed» вернутся в очередь.')
+                        ->action(function (MarketplaceAccount $record): void {
+                            $events = $record->webhookEvents()->where('status', 'failed')->get();
+
+                            foreach ($events as $event) {
+                                $event->update(['status' => 'received', 'error_message' => null]);
+                                ProcessMarketplaceWebhookEventJob::dispatch($event->id);
+                            }
+
+                            Notification::make()
+                                ->title('События поставлены в очередь')
+                                ->body('Всего: '.$events->count())
+                                ->success()
+                                ->send();
+                        }),
                     Action::make('webhookEvents')
                         ->label('Webhooks')
                         ->icon('heroicon-o-bolt')

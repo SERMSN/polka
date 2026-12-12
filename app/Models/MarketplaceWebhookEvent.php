@@ -14,6 +14,7 @@ final class MarketplaceWebhookEvent extends Model
         'marketplace_account_id',
         'marketplace_id',
         'event_hash',
+        'external_event_id',
         'event_type',
         'payload',
         'headers',
