@@ -52,10 +52,6 @@ final class P1Seeder extends Seeder
             return;
         }
 
-        if (Review::query()->where('seller_id', $seller->id)->exists()) {
-            return;
-        }
-
         $accounts = MarketplaceAccount::query()
             ->where('seller_id', $seller->id)
             ->orderBy('id')
@@ -71,9 +67,17 @@ final class P1Seeder extends Seeder
             return;
         }
 
-        $this->seedPriceHistory($seller, $products);
-        $this->seedReviews($seller, $accounts, $products);
-        $this->seedCampaigns($seller, $accounts);
+        if (! PriceHistory::query()->where('seller_id', $seller->id)->exists()) {
+            $this->seedPriceHistory($seller, $products);
+        }
+
+        if (! Review::query()->where('seller_id', $seller->id)->exists()) {
+            $this->seedReviews($seller, $accounts, $products);
+        }
+
+        if (! AdCampaign::query()->where('seller_id', $seller->id)->exists()) {
+            $this->seedCampaigns($seller, $accounts);
+        }
     }
 
     /**
@@ -146,16 +150,18 @@ final class P1Seeder extends Seeder
     private function seedCampaigns(Seller $seller, $accounts): void
     {
         $definitions = [
-            ['Озон · Поиск', 'search', 'active', 150_000],
-            ['Озон · Трафареты', 'search', 'paused', 90_000],
-            ['WB · Автоматическая', 'auto', 'active', 120_000],
-            ['WB · Поиск', 'search', 'active', 80_000],
+            ['Озон · Поиск', 'search', 'active', 150_000, 'ozon'],
+            ['Озон · Трафареты', 'search', 'paused', 90_000, 'ozon'],
+            ['WB · Автоматическая', 'auto', 'active', 120_000, 'wildberries'],
+            ['WB · Поиск', 'search', 'active', 80_000, 'wildberries'],
         ];
 
         $today = CarbonImmutable::today();
 
         foreach ($definitions as $position => $definition) {
-            $account = $accounts[$position % $accounts->count()];
+            $account = $accounts->first(
+                fn (MarketplaceAccount $candidate): bool => $candidate->marketplace?->code === $definition[4],
+            ) ?? $accounts[$position % $accounts->count()];
 
             $campaign = AdCampaign::query()->create([
                 'seller_id' => $seller->id,
@@ -173,9 +179,9 @@ final class P1Seeder extends Seeder
                 $wave = 1 + sin(($day + $position * 5) / 4) * 0.35;
                 $clicks = (int) round((40 + $position * 15) * $wave);
                 $impressions = $clicks * (18 + $position * 4);
-                $spend = $clicks * (18_000 + $position * 1_500);
-                $orders = (int) round($clicks * (0.08 + $position * 0.01));
-                $revenue = $orders * (95_000 + $position * 12_000);
+                $spend = $clicks * (4_800 + $position * 400);
+                $orders = (int) round($clicks * (0.14 + $position * 0.01));
+                $revenue = $orders * (195_000 + $position * 15_000);
 
                 $rows[] = [
                     'seller_id' => $seller->id,
