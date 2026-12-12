@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\Seller\Pages\Auth\Login;
 use App\Filament\Seller\Pages\Dashboard;
 use App\Filament\Seller\Pages\Tenancy\EditSellerProfile;
 use App\Http\Middleware\ApplyTenantScopes;
@@ -38,7 +39,7 @@ final class SellerPanelProvider extends PanelProvider
         return $panel
             ->id('seller')
             ->path('seller')
-            ->login()
+            ->login(Login::class)
             ->sidebarWidth('236px')
             ->sidebarCollapsibleOnDesktop()
             ->collapsedSidebarWidth('58px')
@@ -75,6 +76,7 @@ final class SellerPanelProvider extends PanelProvider
                     ->url(fn (): string => EditSellerProfile::getUrl()),
             ])
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_BEFORE, fn (): View => view('filament.user-menu.tenant'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): View => view('filament.auth.login-links'))
             ->renderHook(PanelsRenderHook::FOOTER, fn (): View => view('filament.footer'))
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, function (): View {
                 $seller = Filament::getTenant();

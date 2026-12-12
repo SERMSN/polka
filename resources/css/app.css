@@ -1028,14 +1028,14 @@ body.landing-body {
    ============================================================ */
 
 .hero {
-    grid-template-columns: 640px minmax(0, 1fr);
+    grid-template-columns: 700px minmax(0, 1fr);
     align-items: start;
-    padding-top: 22px;
-    padding-bottom: 20px;
+    padding-top: 34px;
+    padding-bottom: 40px;
 }
 
 .hero-left {
-    padding-top: 56px;
+    padding-top: 84px;
 }
 
 .hero-shot {

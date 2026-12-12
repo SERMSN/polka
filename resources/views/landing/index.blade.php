@@ -40,21 +40,74 @@
                 </div>
             </div>
 
-            <div class="hero-shot" aria-hidden="true">
-                <div class="shot-frame">
-                    <div class="shot-bar">
-                        <span class="shot-dots"><i></i><i></i><i></i></span>
-                        <span class="shot-url">polka · Обзор кабинета</span>
+            <div class="hero-visual" aria-hidden="true">
+                <div class="window">
+                    <div class="window-top">
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <span class="brand-mark" style="width:22px;height:22px;border-radius:7px">
+                                <svg viewBox="0 0 30 30" fill="none"><rect x="7" y="8" width="16" height="5" rx="2" fill="var(--card)"/><rect x="7" y="16" width="10" height="5" rx="2" fill="var(--card)" opacity=".55"/></svg>
+                            </span>
+                            <div class="window-tabs">
+                                <span class="on">Обзор</span><span>Товары</span><span>Реклама</span><span>Остатки</span>
+                            </div>
+                        </div>
+                        <div class="window-pills">
+                            <span class="pill"><span class="dot dot-ozon"></span><span class="dot dot-wb"></span>Все магазины</span>
+                            <span class="pill">1–30 ноя</span>
+                        </div>
                     </div>
-                    <img src="/img/landing/dashboard.png" alt="Дашборд «Полки»: KPI, график выручки и прибыли">
+                    <div class="window-body">
+                        <div class="kpi-row">
+                            <div>
+                                <div class="kpi-label">Выручка за ноябрь</div>
+                                <div class="kpi-value">3 842 900 <small>₽</small></div>
+                            </div>
+                            <div style="text-align:right;padding-top:4px">
+                                <span class="delta up">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>
+                                    12,4%
+                                </span>
+                                <div style="font-size:11.5px;color:var(--faint);margin-top:6px">к октябрю</div>
+                            </div>
+                        </div>
+
+                        <div class="chart-wrap">
+                            <svg viewBox="0 0 608 196" width="100%" height="196" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="heroArea" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#4F46E5" stop-opacity=".18"/>
+                                        <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M0 170 C40 165 60 158 90 160 S140 145 180 142 S230 128 270 132 S320 110 360 106 S410 92 450 88 S510 68 560 54 S590 42 608 34 L608 196 L0 196 Z" fill="url(#heroArea)"/>
+                                <path d="M0 170 C40 165 60 158 90 160 S140 145 180 142 S230 128 270 132 S320 110 360 106 S410 92 450 88 S510 68 560 54 S590 42 608 34" fill="none" stroke="#4F46E5" stroke-width="2.4" stroke-linecap="round"/>
+                            </svg>
+                            <div class="chart-axis"><span>1 ноя</span><span>8 ноя</span><span>15 ноя</span><span>22 ноя</span><span>30 ноя</span></div>
+                        </div>
+
+                        <div class="window-stats">
+                            <div class="window-stat"><div class="l">Заказы</div><div class="v">3 418</div><div class="d" style="color:var(--green)">+8,1%</div></div>
+                            <div class="window-stat"><div class="l">Маржинальность</div><div class="v">18,2%</div><div class="d" style="color:var(--red)">−1,4 п.п.</div></div>
+                            <div class="window-stat"><div class="l">ДРР</div><div class="v">7,4%</div><div class="d" style="color:var(--green)">−2,0 п.п.</div></div>
+                            <div class="window-stat"><div class="l">Выкуп</div><div class="v">92,4%</div><div class="d" style="color:var(--green)">+1,1 п.п.</div></div>
+                        </div>
+                    </div>
+                    <div class="window-status">
+                        <span class="status-dot"></span>
+                        <span><strong>Ozon и WB синхронизированы</strong> · 3 магазина · обновлено 2 минуты назад</span>
+                        <span style="margin-left:auto;color:var(--indigo);font-weight:600">Настроить →</span>
+                    </div>
                 </div>
-                <div class="shot-chip shot-chip--profit">
-                    <span class="l">Чистая прибыль</span>
-                    <span class="v">612 400 ₽</span>
-                </div>
-                <div class="shot-chip shot-chip--alert">
-                    <span class="shot-dot"></span>
-                    Остатков на 6 дней · Ozon
+
+                <div class="float-profit">
+                    <div class="l">Чистая прибыль</div>
+                    <div class="v">612 400 <small style="font-size:15px;color:var(--faint)">₽</small></div>
+                    <div class="r">
+                        <span class="delta up" style="font-size:11px">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>4,1%
+                        </span>
+                        <span class="t">после всех расходов</span>
+                    </div>
                 </div>
             </div>
         </section>
