@@ -99,6 +99,21 @@ final class Seller extends Model implements HasCurrentTenantLabel
         return $this->hasMany(Subscription::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function adCampaigns(): HasMany
+    {
+        return $this->hasMany(AdCampaign::class);
+    }
+
+    public function priceHistories(): HasMany
+    {
+        return $this->hasMany(PriceHistory::class);
+    }
+
     public function accounts(): HasMany
     {
         return $this->hasMany(MarketplaceAccount::class);

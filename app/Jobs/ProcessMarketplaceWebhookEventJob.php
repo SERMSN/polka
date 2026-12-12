@@ -8,6 +8,7 @@ use App\Enums\OrderStatus;
 use App\Enums\StockMovementType;
 use App\Models\MarketplaceWebhookEvent;
 use App\Models\Order;
+use App\Models\PriceHistory;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\StockMovement;
@@ -222,10 +223,23 @@ final class ProcessMarketplaceWebhookEventJob implements ShouldQueue
 
         $oldPrice = $this->toKopecks(data_get($event->payload, 'old_price'));
 
+        $previousPrice = (int) $product->price;
+
         $product->fill([
             'price' => $price,
             'old_price' => $oldPrice ?? $product->old_price,
         ])->save();
+
+        if ($previousPrice !== $price) {
+            PriceHistory::query()->create([
+                'seller_id' => $product->seller_id,
+                'product_id' => $product->id,
+                'price' => $price,
+                'old_price' => $oldPrice,
+                'source' => 'webhook',
+                'recorded_at' => now(),
+            ]);
+        }
 
         return [
             'status' => 'processed',

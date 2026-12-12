@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Models\FinanceTransaction;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Seller;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+final class SellerReportExportController extends Controller
+{
+    private const TYPES = ['orders', 'products', 'finance'];
+
+    public function __invoke(Request $request, Seller $seller): StreamedResponse|Response
+    {
+        $user = $request->user();
+
+        abort_unless(
+            $user !== null && $user->sellers()->whereKey($seller->id)->exists(),
+            403,
+        );
+
+        $type = (string) $request->query('type', 'orders');
+        abort_unless(in_array($type, self::TYPES, true), 404);
+
+        $period = (int) $request->query('period', 30);
+        $period = in_array($period, [7, 30, 90], true) ? $period : 30;
+        $since = now()->subDays($period);
+
+        [$header, $rows] = match ($type) {
+            'products' => $this->products($seller, $since),
+            'finance' => $this->finance($seller, $since),
+            default => $this->orders($seller, $since),
+        };
+
+        $filename = sprintf('%s-%s.csv', $type, now()->format('Y-m-d'));
+
+        return response()->streamDownload(function () use ($header, $rows): void {
+            $handle = fopen('php://output', 'wb');
+
+            if ($handle === false) {
+                return;
+            }
+
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, $header, ';');
+
+            foreach ($rows as $row) {
+                fputcsv($handle, $row, ';');
+            }
+
+            fclose($handle);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * @return array{0: list<string>, 1: iterable<int, list<string|int|null>>}
+     */
+    private function orders(Seller $seller, \DateTimeInterface $since): array
+    {
+        $header = ['Заказ', 'Статус', 'Дата', 'Сумма, ₽', 'Комиссия, ₽', 'Кабинет'];
+
+        $query = Order::query()
+            ->where('seller_id', $seller->id)
+            ->where('ordered_at', '>=', $since)
+            ->with('account')
+            ->orderByDesc('ordered_at');
+
+        $rows = (function () use ($query): \Generator {
+            foreach ($query->lazy(500) as $order) {
+                yield [
+                    (string) $order->external_order_id,
+                    (string) ($order->status?->label() ?? $order->status),
+                    (string) $order->ordered_at?->format('d.m.Y H:i'),
+                    number_format((int) $order->total_amount / 100, 2, ',', ' '),
+                    number_format((int) $order->commission_amount / 100, 2, ',', ' '),
+                    (string) $order->account?->name,
+                ];
+            }
+        })();
+
+        return [$header, $rows];
+    }
+
+    /**
+     * @return array{0: list<string>, 1: iterable<int, list<string|int|null>>}
+     */
+    private function products(Seller $seller, \DateTimeInterface $since): array
+    {
+        $header = ['SKU', 'Товар', 'Цена, ₽', 'Себестоимость, ₽', 'Маркетплейс', 'Обновлён'];
+
+        $query = Product::query()
+            ->where('seller_id', $seller->id)
+            ->with('marketplace')
+            ->orderBy('name');
+
+        $rows = (function () use ($query): \Generator {
+            foreach ($query->lazy(500) as $product) {
+                yield [
+                    (string) $product->external_sku,
+                    (string) $product->name,
+                    number_format((int) $product->price / 100, 2, ',', ' '),
+                    number_format((int) $product->cost_price / 100, 2, ',', ' '),
+                    (string) $product->marketplace?->name,
+                    (string) $product->updated_at?->format('d.m.Y H:i'),
+                ];
+            }
+        })();
+
+        return [$header, $rows];
+    }
+
+    /**
+     * @return array{0: list<string>, 1: iterable<int, list<string|int|null>>}
+     */
+    private function finance(Seller $seller, \DateTimeInterface $since): array
+    {
+        $header = ['Операция', 'Тип', 'Дата', 'Сумма, ₽', 'Кабинет', 'Описание'];
+
+        $query = FinanceTransaction::query()
+            ->where('seller_id', $seller->id)
+            ->where('occurred_at', '>=', $since)
+            ->with('account')
+            ->orderByDesc('occurred_at');
+
+        $rows = (function () use ($query): \Generator {
+            foreach ($query->lazy(500) as $transaction) {
+                yield [
+                    (string) $transaction->external_id,
+                    (string) ($transaction->type?->label() ?? $transaction->type),
+                    (string) $transaction->occurred_at?->format('d.m.Y H:i'),
+                    number_format((int) $transaction->amount / 100, 2, ',', ' '),
+                    (string) $transaction->account?->name,
+                    (string) $transaction->description,
+                ];
+            }
+        })();
+
+        return [$header, $rows];
+    }
+}

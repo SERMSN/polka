@@ -61,7 +61,6 @@ final class DashboardMetricsService
         ];
     }
 
-
     public function latestDate(Seller $seller, ?int $marketplaceId = null): CarbonImmutable
     {
         $query = $marketplaceId === null

@@ -16,6 +16,7 @@ use App\Models\MarketplaceCategory;
 use App\Models\MarketplaceRawPayload;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PriceHistory;
 use App\Models\Product;
 use App\Models\SyncRun;
 use Carbon\CarbonImmutable;
@@ -64,27 +65,39 @@ final class SyncMarketplaceAccount
                 $productsBySku = [];
 
                 foreach ($snapshot->products as $remote) {
-                    $product = Product::withoutGlobalScopes()->updateOrCreate(
-                        [
+                    $product = Product::withoutGlobalScopes()->firstOrNew([
+                        'seller_id' => $account->seller_id,
+                        'marketplace_account_id' => $account->id,
+                        'external_product_id' => $remote->externalId,
+                    ]);
+
+                    $previousPrice = $product->exists ? (int) $product->price : null;
+
+                    $product->fill([
+                        'marketplace_id' => $account->marketplace_id,
+                        'category_id' => $categoryId,
+                        'external_sku' => $remote->sku,
+                        'name' => $remote->name,
+                        'status' => ProductStatus::Active,
+                        'price' => $remote->price,
+                        'old_price' => $remote->price,
+                        'cost_price' => (int) round($remote->price * 0.42),
+                        'commission_rate' => 20,
+                        'logistics_cost' => 20_000,
+                        'currency' => 'RUB',
+                        'source_updated_at' => now(),
+                    ])->save();
+
+                    if ($previousPrice !== (int) $remote->price) {
+                        PriceHistory::query()->create([
                             'seller_id' => $account->seller_id,
-                            'marketplace_account_id' => $account->id,
-                            'external_product_id' => $remote->externalId,
-                        ],
-                        [
-                            'marketplace_id' => $account->marketplace_id,
-                            'category_id' => $categoryId,
-                            'external_sku' => $remote->sku,
-                            'name' => $remote->name,
-                            'status' => ProductStatus::Active,
-                            'price' => $remote->price,
-                            'old_price' => $remote->price,
-                            'cost_price' => (int) round($remote->price * 0.42),
-                            'commission_rate' => 20,
-                            'logistics_cost' => 20_000,
-                            'currency' => 'RUB',
-                            'source_updated_at' => now(),
-                        ],
-                    );
+                            'product_id' => $product->id,
+                            'price' => (int) $remote->price,
+                            'old_price' => (int) $remote->price,
+                            'source' => 'sync',
+                            'recorded_at' => now(),
+                        ]);
+                    }
 
                     $productsBySku[$remote->sku] = $product->id;
                 }

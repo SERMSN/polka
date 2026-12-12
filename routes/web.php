@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\DemoController;
-use App\Http\Controllers\Webhooks\OzonWebhookController;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\RegisterSellerController;
+use App\Http\Controllers\SellerReportExportController;
+use App\Http\Controllers\Webhooks\OzonWebhookController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('landing');
@@ -15,6 +16,10 @@ Route::get('/register', [RegisterSellerController::class, 'create'])->name('regi
 Route::post('/register', [RegisterSellerController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
+
+Route::get('/seller/{seller:public_id}/reports/export', SellerReportExportController::class)
+    ->middleware('auth')
+    ->name('seller.reports.export');
 
 Route::post('/webhooks/ozon', OzonWebhookController::class)
     ->withoutMiddleware([ValidateCsrfToken::class])

@@ -95,6 +95,16 @@ final class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function priceHistories(): HasMany
+    {
+        return $this->hasMany(PriceHistory::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function stocks(): HasMany
     {
         return $this->hasMany(Stock::class);
