@@ -8,6 +8,10 @@
     <meta property="og:title" content="@yield('title', 'Полка — аналитика для селлеров Ozon и Wildberries')">
     <meta property="og:description" content="@yield('description', 'Считайте прибыль, а не оборот. Аналитика Ozon и Wildberries в одном окне.')">
     <meta property="og:type" content="website">
+    <meta name="theme-color" content="#14161a">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     @vite('resources/css/app.css')
 </head>
 <body class="landing-body">

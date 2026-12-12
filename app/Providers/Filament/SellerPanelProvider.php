@@ -58,6 +58,7 @@ final class SellerPanelProvider extends PanelProvider
             ])
             ->font('Inter')
             ->brandName('полка.')
+            ->favicon(asset('favicon.svg'))
             ->viteTheme('resources/css/filament/seller/theme.css')
             ->darkMode()
             ->defaultThemeMode(ThemeMode::Light)

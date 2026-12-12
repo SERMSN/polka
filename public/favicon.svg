@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 30 30" role="img" aria-label="Полка">
+    <rect width="30" height="30" rx="9" fill="#14161a"/>
+    <rect x="7.5" y="8" width="15" height="4.6" rx="1.7" fill="#ffffff"/>
+    <rect x="7.5" y="15.6" width="9.6" height="4.6" rx="1.7" fill="#ffffff" fill-opacity=".55"/>
+    <rect x="19.4" y="15.6" width="3.1" height="4.6" rx="1.5" fill="#4f46e5"/>
+</svg>

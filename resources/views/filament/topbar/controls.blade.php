@@ -29,8 +29,4 @@
         <input type="hidden" name="marketplace" value="{{ $marketplace }}">
     @endif
 
-    <a class="pdash-tbtn" href="{{ $base }}/reports">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4M4 20h16"/></svg>
-        Экспорт
-    </a>
 </form>
