@@ -41,13 +41,15 @@
             <div class="text-sm font-semibold text-gray-950 dark:text-white">{{ Money::format((int) $summary['revenue']) }}</div>
         </div>
 
-        <div class="mt-3 flex h-9 w-full overflow-hidden rounded-lg">
-            @foreach ($summary['structure'] as $row)
-                <div
-                    style="width: {{ max(0, (int) $row['amount']) / $positiveTotal * 100 }}%; background: {{ $row['color'] }}"
-                    title="{{ $row['label'] }} · {{ Money::format((int) $row['amount']) }}"
-                ></div>
-            @endforeach
+        <div class="mt-3 w-full sm:w-1/2">
+            <div class="flex h-8 w-full overflow-hidden rounded-lg">
+                @foreach ($summary['structure'] as $row)
+                    <div
+                        style="width: {{ max(0, (int) $row['amount']) / $positiveTotal * 100 }}%; background: {{ $row['color'] }}"
+                        title="{{ $row['label'] }} · {{ Money::format((int) $row['amount']) }}"
+                    ></div>
+                @endforeach
+            </div>
         </div>
 
         <div class="mt-4 grid gap-x-10 gap-y-2 sm:grid-cols-2">
