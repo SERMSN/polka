@@ -136,6 +136,129 @@ final class SvgChart
      * @param  list<array{label: string, revenue: int, percent: float, color: string}>  $rows
      * @return list<array{color: string, dasharray: string, dashoffset: float}>
      */
+    /**
+     * Водопад «из чего складывается прибыль»: выручка, расходы по статьям, прибыль.
+     *
+     * @param  list<array{label: string, value: int, kind?: string, display?: string}>  $steps
+     */
+    public static function waterfall(array $steps, int $width = 720, int $height = 280): string
+    {
+        if ($steps === []) {
+            return '';
+        }
+
+        $padTop = 26.0;
+        $padBottom = 28.0;
+        $padX = 6.0;
+        $plotHeight = $height - $padTop - $padBottom;
+        $slot = ($width - $padX * 2) / count($steps);
+        $barWidth = min(58.0, $slot * 0.62);
+
+        $cumulative = 0.0;
+        $bars = [];
+
+        foreach (array_values($steps) as $index => $step) {
+            $value = (float) $step['value'];
+            $kind = $step['kind'] ?? 'delta';
+
+            if ($kind === 'total') {
+                $start = min(0.0, $value);
+                $end = max(0.0, $value);
+
+                if ($index === 0) {
+                    $cumulative = $value;
+                }
+            } else {
+                $start = $cumulative;
+                $end = $cumulative + $value;
+                $cumulative = $end;
+            }
+
+            $bars[] = [
+                'label' => (string) $step['label'],
+                'display' => (string) ($step['display'] ?? number_format($value, 0, ',', ' ')),
+                'start' => $start,
+                'end' => $end,
+                'kind' => $kind,
+                'index' => $index,
+            ];
+        }
+
+        $max = 0.0;
+        $min = 0.0;
+
+        foreach ($bars as $bar) {
+            $max = max($max, $bar['start'], $bar['end']);
+            $min = min($min, $bar['start'], $bar['end']);
+        }
+
+        $max = max($max, 1.0);
+        $range = max($max - $min, 1.0);
+        $y = static fn (float $value): float => $padTop + (1 - ($value - $min) / $range) * $plotHeight;
+
+        $last = count($bars) - 1;
+        $svg = '<svg viewBox="0 0 '.$width.' '.$height.'" width="100%" role="img" aria-label="Из чего складывается прибыль">';
+
+        $baseline = $y(0);
+        $svg .= sprintf(
+            '<line x1="%1$s" y1="%2$.1f" x2="%3$s" y2="%2$.1f" stroke="var(--polka-line)" stroke-dasharray="3 4"/>',
+            $padX,
+            $baseline,
+            $width - $padX,
+        );
+
+        foreach ($bars as $position => $bar) {
+            $x = $padX + $position * $slot + ($slot - $barWidth) / 2;
+            $top = $y(max($bar['start'], $bar['end']));
+            $bottom = $y(min($bar['start'], $bar['end']));
+            $heightValue = max(2.0, $bottom - $top);
+
+            $color = match (true) {
+                $bar['kind'] === 'total' && $bar['index'] === 0 => 'var(--polka-indigo)',
+                $bar['kind'] === 'total' => $bar['end'] >= 0 ? 'var(--polka-green)' : 'var(--polka-red)',
+                default => 'var(--polka-waterfall)',
+            };
+
+            $svg .= sprintf(
+                '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="3" fill="%s"/>',
+                $x,
+                $top,
+                $barWidth,
+                $heightValue,
+                $color,
+            );
+
+            $svg .= sprintf(
+                '<text x="%.1f" y="%.1f" text-anchor="middle" font-size="10" fill="var(--polka-muted)">%s</text>',
+                $x + $barWidth / 2,
+                $top - 6,
+                htmlspecialchars($bar['display'], ENT_QUOTES),
+            );
+
+            $svg .= sprintf(
+                '<text x="%.1f" y="%d" text-anchor="middle" font-size="10" fill="var(--polka-faint)">%s</text>',
+                $x + $barWidth / 2,
+                $height - 8,
+                htmlspecialchars($bar['label'], ENT_QUOTES),
+            );
+
+            if ($position < $last) {
+                $next = $bars[$position + 1];
+                $lineY = $y($bar['end']);
+
+                $svg .= sprintf(
+                    '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="var(--polka-line)" stroke-dasharray="2 3"/>',
+                    $x + $barWidth,
+                    $lineY,
+                    $x + $slot,
+                    $lineY,
+                );
+            }
+        }
+
+        return $svg.'</svg>';
+    }
+
     public static function donutSegments(array $rows, float $radius = 48): array
     {
         $circumference = 2 * M_PI * $radius;

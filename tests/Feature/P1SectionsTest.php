@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Enums\MemberStatus;
 use App\Enums\SellerRole;
+use App\Models\DailyProductMetric;
 use App\Models\Marketplace;
 use App\Models\MarketplaceAccount;
 use App\Models\Order;
@@ -138,5 +139,55 @@ final class P1SectionsTest extends TestCase
         ]);
 
         return [$user, $seller, $account];
+    }
+
+    public function test_monthly_economics_uses_daily_metrics(): void
+    {
+        [$user, $seller, $account] = $this->tenant('Кабинет A', 'client-a');
+
+        $product = Product::factory()->create([
+            'seller_id' => $seller->id,
+            'marketplace_account_id' => $account->id,
+            'marketplace_id' => $account->marketplace_id,
+            'price' => 100_000,
+            'cost_price' => 50_000,
+            'commission_rate' => 20,
+            'logistics_cost' => 5_000,
+            'storage_cost' => 1_000,
+            'tax_rate' => 6,
+        ]);
+
+        DailyProductMetric::query()->create([
+            'seller_id' => $seller->id,
+            'product_id' => $product->id,
+            'date' => now()->subDay()->toDateString(),
+            'revenue' => 200_000,
+            'orders_count' => 2,
+            'units_sold' => 2,
+            'units_returned' => 0,
+            'commission_amount' => 20_000,
+            'logistics_amount' => 10_000,
+            'storage_amount' => 2_000,
+            'ads_spend' => 5_000,
+            'tax_amount' => 9_600,
+            'net_profit' => 53_400,
+            'drr' => 2.5,
+        ]);
+
+        $monthly = app(UnitEconomics::class)->monthly($product, 30);
+
+        $this->assertSame(2, $monthly['units']);
+        $this->assertSame(200_000, $monthly['revenue']);
+        $this->assertSame(53_400, $monthly['profit']);
+        $this->assertSame(26_700, $monthly['profit_per_unit']);
+        $this->assertSame(26.7, $monthly['margin']);
+        $this->assertSame(2.5, $monthly['drr']);
+        $this->assertSame(100_000, $monthly['structure'][0]['amount']);
+        $this->assertCount(9, $monthly['waterfall']);
+        $this->assertCount(4, $monthly['scenarios']);
+
+        $this->actingAs($user)
+            ->get('/seller/'.$seller->public_id.'/unit-economics?marketplace=ozon&period=30')
+            ->assertOk();
     }
 }

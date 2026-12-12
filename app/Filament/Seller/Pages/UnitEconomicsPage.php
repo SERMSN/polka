@@ -11,11 +11,13 @@ use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
+use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Builder;
 
 final class UnitEconomicsPage extends Page implements HasTable
 {
@@ -41,13 +43,7 @@ final class UnitEconomicsPage extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(
-                Product::query()
-                    ->with(['account'])
-                    ->withSum('dailyMetrics as ads_spend_30', 'ads_spend')
-                    ->withSum('dailyMetrics as units_30', 'units_sold')
-                    ->whereNotNull('cost_price')
-            )
+            ->query($this->productsQuery())
             ->columns([
                 TextColumn::make('name')
                     ->label('Товар')
@@ -57,34 +53,33 @@ final class UnitEconomicsPage extends Page implements HasTable
                     ->label('Цена')
                     ->alignEnd()
                     ->formatStateUsing(fn (int $state): string => Money::format($state)),
-                TextColumn::make('cost_price')
-                    ->label('Себестоимость')
+                TextColumn::make('units')
+                    ->label('Продажи')
                     ->alignEnd()
-                    ->formatStateUsing(fn (?int $state): string => Money::format($state))
-                    ->toggleable(),
-                TextColumn::make('profit')
-                    ->label('Прибыль с единицы')
+                    ->getStateUsing(fn (Product $product): string => number_format($this->monthly($product)['units'], 0, ',', ' ').' шт'),
+                TextColumn::make('profit_month')
+                    ->label('Прибыль за период')
                     ->alignEnd()
-                    ->getStateUsing(fn (Product $product): string => Money::format($this->economics($product)['profit']))
-                    ->color(fn (Product $product): string => $this->economics($product)['profit'] >= 0 ? 'success' : 'danger'),
+                    ->getStateUsing(fn (Product $product): string => Money::format($this->monthly($product)['profit']))
+                    ->color(fn (Product $product): string => $this->monthly($product)['profit'] >= 0 ? 'success' : 'danger'),
                 TextColumn::make('margin')
                     ->label('Маржа')
                     ->badge()
-                    ->getStateUsing(fn (Product $product): string => number_format($this->economics($product)['margin'], 1, ',', ' ').'%')
+                    ->getStateUsing(fn (Product $product): string => number_format($this->monthly($product)['margin'], 1, ',', ' ').'%')
                     ->color(fn (Product $product): string => match (true) {
-                        $this->economics($product)['margin'] < 0 => 'danger',
-                        $this->economics($product)['margin'] < 15 => 'warning',
+                        $this->monthly($product)['margin'] < 0 => 'danger',
+                        $this->monthly($product)['margin'] < 15 => 'warning',
                         default => 'success',
                     }),
-                TextColumn::make('roi')
-                    ->label('ROI')
+                TextColumn::make('drr')
+                    ->label('ДРР')
                     ->alignEnd()
-                    ->getStateUsing(fn (Product $product): string => number_format($this->economics($product)['roi'], 1, ',', ' ').'%')
+                    ->getStateUsing(fn (Product $product): string => number_format($this->monthly($product)['drr'], 1, ',', ' ').'%')
                     ->toggleable(),
-                TextColumn::make('break_even_price')
-                    ->label('Безубыток')
+                TextColumn::make('profit_unit')
+                    ->label('Прибыль/шт')
                     ->alignEnd()
-                    ->getStateUsing(fn (Product $product): string => Money::format($this->economics($product)['break_even_price']))
+                    ->getStateUsing(fn (Product $product): string => Money::format($this->monthly($product)['profit_per_unit']))
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('name')
@@ -93,65 +88,88 @@ final class UnitEconomicsPage extends Page implements HasTable
                 Action::make('details')
                     ->label('Расчёт')
                     ->icon('heroicon-o-calculator')
-                    ->modalHeading('Расчёт юнит-экономики')
+                    ->modalHeading('Юнит-экономика товара')
+                    ->modalWidth(Width::SevenExtraLarge)
                     ->modalSubmitAction(false)
                     ->modalContent(fn (Product $product) => view('filament.seller.unit-economics-details', [
                         'product' => $product,
-                        'economics' => $this->economics($product),
+                        'monthly' => $this->monthly($product),
+                        'periodLabel' => $this->periodLabel(),
                     ])),
             ]);
     }
 
     /**
-     * @return array<string, int|float>
+     * @return array<string, mixed>
      */
-    public function economics(Product $product): array
+    public function monthly(Product $product): array
     {
-        /** @var array<string, int|float> $result */
-        $result = app(UnitEconomics::class)->forProduct(
-            $product,
-            (int) ($product->ads_spend_30 ?? 0),
-            (int) ($product->units_30 ?? 0),
-        );
+        return app(UnitEconomics::class)->monthly($product, $this->period());
+    }
 
-        return $result;
+    public function period(): int
+    {
+        $period = (int) request()->query('period', 30);
+
+        return in_array($period, [7, 30, 90], true) ? $period : 30;
+    }
+
+    public function periodLabel(): string
+    {
+        return match ($this->period()) {
+            7 => 'за 7 дней',
+            90 => 'за 90 дней',
+            default => 'за 30 дней',
+        };
+    }
+
+    public function marketplaceCode(): ?string
+    {
+        $value = (string) request()->query('marketplace', '');
+
+        return in_array($value, ['ozon', 'wildberries'], true) ? $value : null;
+    }
+
+    public function marketplaceLabel(): string
+    {
+        return match ($this->marketplaceCode()) {
+            'ozon' => 'Ozon',
+            'wildberries' => 'Wildberries',
+            default => 'Все каналы',
+        };
+    }
+
+    private function productsQuery(): Builder
+    {
+        return Product::query()
+            ->with(['marketplace', 'account'])
+            ->whereNotNull('cost_price')
+            ->whereHas(
+                'dailyMetrics',
+                fn (Builder $metrics): Builder => $metrics->where('date', '>=', now()->subDays($this->period())->toDateString()),
+            )
+            ->when(
+                $this->marketplaceCode() !== null,
+                fn (Builder $query): Builder => $query->whereHas(
+                    'marketplace',
+                    fn (Builder $marketplace): Builder => $marketplace->where('code', $this->marketplaceCode()),
+                ),
+            );
     }
 
     /**
-     * @return array<string, float|int>
+     * @return array<string, mixed>
      */
     protected function getViewData(): array
     {
-        $service = app(UnitEconomics::class);
-
-        $products = Product::query()
-            ->withSum('dailyMetrics as ads_spend_30', 'ads_spend')
-            ->withSum('dailyMetrics as units_30', 'units_sold')
-            ->whereNotNull('cost_price')
-            ->get();
-
-        $margins = [];
-        $profits = 0;
-
-        foreach ($products as $product) {
-            $economics = $service->forProduct(
-                $product,
-                (int) ($product->ads_spend_30 ?? 0),
-                (int) ($product->units_30 ?? 0),
-            );
-
-            $margins[] = $economics['margin'];
-            $profits += (int) $economics['profit'];
-        }
-
-        $averageMargin = $margins === [] ? 0 : round(array_sum($margins) / count($margins), 1);
-        $belowThreshold = count(array_filter($margins, static fn (float $margin): bool => $margin < 15));
+        $products = $this->productsQuery()->get();
 
         return [
-            'averageMargin' => $averageMargin,
-            'belowThreshold' => $belowThreshold,
-            'productsCount' => count($margins),
-            'averageProfit' => $margins === [] ? 0 : (int) round($profits / count($margins)),
+            'summary' => app(UnitEconomics::class)->summary($products, $this->period()),
+            'periodLabel' => $this->periodLabel(),
+            'marketplaceLabel' => $this->marketplaceLabel(),
+            'period' => $this->period(),
+            'marketplace' => $this->marketplaceCode(),
         ];
     }
 }

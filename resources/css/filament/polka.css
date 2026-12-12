@@ -50,12 +50,14 @@
     --polka-green-soft: #e6f6ef;
     --polka-amber-soft: #fdf3e2;
     --polka-red-soft: #fdeceb;
+    --polka-waterfall: #d8d2c2;
     --polka-shadow-s: 0 1px 2px rgba(18, 20, 26, .05);
     --polka-shadow-m: 0 1px 2px rgba(18, 20, 26, .04), 0 10px 24px -14px rgba(18, 20, 26, .22);
 }
 
 .dark {
     --polka-paper: #0e1013;
+    --polka-waterfall: #3a3f47;
     --polka-card: #15181d;
     --polka-line: #272b33;
     --polka-line-soft: #1e2229;

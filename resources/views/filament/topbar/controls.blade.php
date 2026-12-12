@@ -1,6 +1,6 @@
 @php
     $tenant = filament()->getTenant();
-    $base = $tenant ? url('/seller/'.$tenant->public_id) : url('/seller');
+    $base = url()->current();
     $period = (int) request()->query('period', 30);
     $period = in_array($period, [7, 30, 90], true) ? $period : 30;
     $marketplace = (string) request()->query('marketplace', '');
