@@ -216,4 +216,54 @@ final class P1SectionsTest extends TestCase
             ->assertOk()
             ->assertSee('01.11.2026 — 20.11.2026');
     }
+
+    public function test_store_summary_returns_price_structure(): void
+    {
+        [$user, $seller, $account] = $this->tenant('Кабинет A', 'client-a');
+
+        $product = Product::factory()->create([
+            'seller_id' => $seller->id,
+            'marketplace_account_id' => $account->id,
+            'marketplace_id' => $account->marketplace_id,
+            'price' => 100_000,
+            'cost_price' => 50_000,
+            'commission_rate' => 20,
+            'logistics_cost' => 5_000,
+            'storage_cost' => 1_000,
+            'tax_rate' => 6,
+        ]);
+
+        DailyProductMetric::query()->create([
+            'seller_id' => $seller->id,
+            'product_id' => $product->id,
+            'date' => now()->subDay()->toDateString(),
+            'revenue' => 200_000,
+            'orders_count' => 2,
+            'units_sold' => 2,
+            'units_returned' => 0,
+            'commission_amount' => 20_000,
+            'logistics_amount' => 10_000,
+            'storage_amount' => 2_000,
+            'ads_spend' => 5_000,
+            'tax_amount' => 9_600,
+            'net_profit' => 53_400,
+        ]);
+
+        $summary = app(UnitEconomics::class)->summary(Product::query()->get(), 30);
+
+        $this->assertSame(200_000, $summary['revenue']);
+        $this->assertSame(53_400, $summary['profit']);
+        $this->assertSame(146_600, $summary['expenses']);
+        $this->assertCount(8, $summary['structure']);
+        $this->assertSame('Себестоимость', $summary['structure'][0]['label']);
+        $this->assertSame(100_000, $summary['structure'][0]['amount']);
+        $this->assertSame('Прибыль', $summary['structure'][7]['label']);
+        $this->assertSame(53_400, $summary['structure'][7]['amount']);
+
+        $this->actingAs($user)
+            ->get('/seller/'.$seller->public_id.'/unit-economics')
+            ->assertOk()
+            ->assertSee('Из чего состоит цена')
+            ->assertSee('Себестоимость');
+    }
 }

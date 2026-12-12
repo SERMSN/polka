@@ -151,43 +151,60 @@ final class UnitEconomics
      * Сводка по набору товаров (магазин целиком).
      *
      * @param  Collection<int, Product>  $products
-     * @return array<string, int|float>
+     * @return array<string, mixed>
      */
-    public function summary(Collection $products, int $days = 30): array
+    public function summary(Collection $products, int $days = 30, ?CarbonImmutable $from = null, ?CarbonImmutable $to = null): array
     {
         $ids = $products->pluck('id')->all();
 
         $metrics = DailyProductMetric::query()
             ->whereIn('product_id', $ids)
-            ->where('date', '>=', now()->subDays($days)->toDateString())
+            ->when(
+                $from !== null && $to !== null,
+                fn ($query) => $query->whereBetween('date', [$from->toDateString(), $to->toDateString()]),
+                fn ($query) => $query->where('date', '>=', now()->subDays($days)->toDateString()),
+            )
             ->get();
 
-        $revenue = (int) $metrics->sum('revenue');
-        $units = (int) $metrics->sum('units_sold');
-        $ads = (int) $metrics->sum('ads_spend');
-
         $unitsByProduct = $metrics->groupBy('product_id')->map(fn ($rows): int => (int) $rows->sum('units_sold'));
+        $returnsByProduct = $metrics->groupBy('product_id')->map(fn ($rows): int => (int) $rows->sum('units_returned'));
 
+        $revenue = (int) $metrics->sum('revenue');
         $cost = (int) $products->sum(
             fn (Product $product): int => (int) ($product->cost_price ?? 0) * (int) ($unitsByProduct[$product->id] ?? 0),
         );
-        $expenses = (int) $metrics->sum('commission_amount')
-            + (int) $metrics->sum('logistics_amount')
-            + (int) $metrics->sum('storage_amount')
-            + $ads
-            + (int) $metrics->sum('tax_amount')
-            + (int) $metrics->sum('units_returned') * 20_000;
+        $commission = (int) $metrics->sum('commission_amount');
+        $logistics = (int) $metrics->sum('logistics_amount');
+        $storage = (int) $metrics->sum('storage_amount');
+        $ads = (int) $metrics->sum('ads_spend');
+        $tax = (int) $metrics->sum('tax_amount');
+        $returns = (int) $products->sum(
+            fn (Product $product): int => (int) ($returnsByProduct[$product->id] ?? 0) * (int) $product->logistics_cost,
+        );
 
-        $profit = $revenue - $cost - $expenses;
+        $profit = $revenue - $cost - $commission - $logistics - $storage - $ads - $returns - $tax;
+
+        $parts = [
+            'Себестоимость' => $cost,
+            'Комиссия' => $commission,
+            'Логистика' => $logistics,
+            'Хранение' => $storage,
+            'Реклама' => $ads,
+            'Возвраты' => $returns,
+            'Налог' => $tax,
+            'Прибыль' => $profit,
+        ];
 
         return [
             'products' => $products->count(),
-            'units' => $units,
+            'units' => (int) $metrics->sum('units_sold'),
             'revenue' => $revenue,
-            'expenses' => $expenses + $cost,
+            'expenses' => $revenue - $profit,
             'profit' => $profit,
             'margin' => $revenue > 0 ? round($profit / $revenue * 100, 1) : 0.0,
             'drr' => $revenue > 0 ? round($ads / $revenue * 100, 1) : 0.0,
+            'parts' => $parts,
+            'structure' => $this->structure($revenue, $parts),
         ];
     }
 
@@ -197,7 +214,7 @@ final class UnitEconomics
      */
     private function structure(int $revenue, array $parts): array
     {
-        $colors = ['#c9a227', '#4f46e5', '#14b8a6', '#f59e0b', '#94a3b8', '#0e9f6a'];
+        $colors = ['#c9a227', '#4f46e5', '#14b8a6', '#38bdf8', '#f59e0b', '#f87171', '#94a3b8', '#0e9f6a'];
         $rows = [];
 
         foreach (array_values($parts) as $index => $amount) {
