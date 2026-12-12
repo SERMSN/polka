@@ -2121,3 +2121,9 @@ button.pdash-tbtn {
 .fi-sidebar .fi-tenant-menu {
     display: none !important;
 }
+
+/* Тултип графика показывается только при наведении */
+.pdash-tooltip {
+    opacity: 0;
+    transition: opacity .12s ease;
+}

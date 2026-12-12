@@ -234,6 +234,7 @@
                     };
 
                     const activate = (point) => {
+                        tooltip.style.opacity = '1';
                         date.textContent = point.label;
                         revenue.textContent = point.revenue;
                         profit.textContent = point.profit;
@@ -260,19 +261,13 @@
                     };
 
                     const hideMarkers = () => {
+                        tooltip.style.opacity = '0';
                         if (guide) guide.style.opacity = '0';
                         if (revenueDot) revenueDot.style.opacity = '0';
                         if (profitDot) profitDot.style.opacity = '0';
                     };
 
-                    activate(points[initial]);
-                    const reposition = () => activate(points[initial]);
-                    requestAnimationFrame(reposition);
-                    setTimeout(reposition, 150);
-                    window.addEventListener('resize', reposition);
-                    if ('ResizeObserver' in window) {
-                        new ResizeObserver(reposition).observe(chart);
-                    }
+                    hideMarkers();
 
                     svg.addEventListener('pointermove', (event) => {
                         const rect = svg.getBoundingClientRect();

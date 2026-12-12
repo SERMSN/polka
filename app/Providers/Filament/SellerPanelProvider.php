@@ -67,7 +67,6 @@ final class SellerPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->renderHook(PanelsRenderHook::SIDEBAR_START, fn (): View => view('filament.sidebar.brand'))
-            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): View => view('filament.sidebar.promo'))
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): View => view('filament.topbar.breadcrumbs'))
             ->userMenuItems([
                 'profile' => UserMenuAction::make('profile')
