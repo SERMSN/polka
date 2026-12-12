@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Полка — возможности</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .canvas { width: 1600px; height: 960px; padding: 0 80px; }
+  .top-glow {
+    position: absolute; left: 50%; top: -420px; transform: translateX(-50%);
+    width: 1300px; height: 700px;
+    background: radial-gradient(ellipse, rgba(79,70,229,.10), rgba(79,70,229,0) 65%);
+  }
+  .head { position: relative; padding: 58px 0 34px; display: flex; align-items: flex-start; justify-content: space-between; }
+  h2 {
+    margin: 14px 0 0; font-family: "InterD", "Inter", sans-serif; font-weight: 600;
+    font-size: 44px; line-height: 1.1; letter-spacing: -.038em; max-width: 780px;
+  }
+  .head p { margin: 14px 0 0; font-size: 16px; line-height: 1.5; color: #5c626b; max-width: 620px; }
+  .head-r { text-align: right; padding-bottom: 10px; }
+  .head-r .big { font-size: 15px; font-weight: 600; color: var(--ink2); }
+  .head-r .small { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  .grid { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .f {
+    background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 21px 21px 16px;
+    box-shadow: var(--shadow-s); display: flex; flex-direction: column; height: 236px;
+  }
+  .f .ic-box { background: #fbfaf7; }
+  .f h3 { margin: 14px 0 0; font-size: 16.5px; font-weight: 650; letter-spacing: -.022em; }
+  .f p { margin: 7px 0 0; font-size: 13px; line-height: 1.5; color: #5e646d; flex: 1; }
+  .f .foot { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 11px; border-top: 1px solid var(--line-soft); font-size: 11.5px; font-weight: 550; color: var(--ink2); }
+  .f .foot .dot { background: var(--indigo); }
+  .f .foot .o { background: var(--ozon); }
+  .f .foot .w { background: var(--wb); }
+
+  .process {
+    position: relative; margin-top: 24px; border: 1px solid var(--line); border-radius: 20px;
+    background: #fff; padding: 19px 26px; display: flex; align-items: center; gap: 0;
+    box-shadow: var(--shadow-s);
+  }
+  .process .lbl { width: 190px; flex: none; }
+  .process .lbl .t { font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; }
+  .process .lbl .s { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .step { flex: 1; display: flex; align-items: center; gap: 12px; }
+  .step .n {
+    width: 30px; height: 30px; border-radius: 9px; background: var(--indigo-soft); color: var(--indigo);
+    display: grid; place-items: center; font-size: 12.5px; font-weight: 700; flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .step .t { font-size: 13px; font-weight: 600; letter-spacing: -.012em; }
+  .step .s { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .arrow { flex: none; width: 26px; color: #cdc9c0; }
+  .arrow svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="top-glow"></div>
+
+  <div class="head">
+    <div>
+      <div class="eyebrow">Возможности сервиса</div>
+      <h2>Восемь блоков, которые закрывают весь цикл продаж на Ozon и WB</h2>
+      <p>От подключения кабинета до решения «что поднять в цене, а что докупить на склад». Всё в одном окне, без сводных таблиц вручную.</p>
+    </div>
+    <div class="head-r">
+      <div class="big">2 маркетплейса · 1 подписка</div>
+      <div class="small">Ozon и Wildberries в общей аналитике</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="f">
+      <div class="ic-box" style="color:var(--indigo)">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20v-5M11 20V8M16 20v-8M21 20V4"/></svg>
+      </div>
+      <h3>Сводная аналитика</h3>
+      <p>Выручка, заказы, средний чек, конверсия и выкуп — по Ozon и WB в одном дашборде. Сравнение периодов и магазинов.</p>
+      <div class="foot"><span class="dot o"></span><span class="dot w"></span>оба маркетплейса вместе</div>
+    </div>
+
+    <div class="f">
+      <div class="ic-box" style="color:var(--green)">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7.5h8"/><path d="M8 12.5h.01M12 12.5h.01M16 12.5h.01M8 16.5h.01M12 16.5h.01M16 16.5h.01" stroke-width="2.4"/></svg>
+      </div>
+      <h3>Юнит-экономика</h3>
+      <p>Прибыль на единицу с комиссией, логистикой, хранением, рекламой, возвратами и налогом. Калькулятор «а что если».</p>
+      <div class="foot"><span class="dot"></span>до налога и после</div>
+    </div>
+
+    <div class="f">
+      <div class="ic-box" style="color:#c2410c">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <h3>Реклама и ДРР</h3>
+      <p>Расход, ДРР, CTR, CPM и CPC по кампаниям. Видно, какие кампании съедают маржу — и какие правила помогут.</p>
+      <div class="foot"><span class="dot"></span>автоправила по порогу ДРР</div>
+    </div>
+
+    <div class="f">
+      <div class="ic-box" style="color:#0f766e">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
+      </div>
+      <h3>Остатки и поставки</h3>
+      <p>Прогноз, на сколько дней хватит товара, оборачиваемость и план поставок. Алерт, если SKU уходит в ноль.</p>
+      <div class="foot"><span class="dot"></span>прогноз спроса на 30 дней</div>
+    </div>
+
+    <div class="f">
+      <div class="ic-box" style="color:#7c3aed">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 12.5V4a1 1 0 011-1h8.5l8.5 8.5-9 9L3 12.5z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>
+      </div>
+      <h3>Цены и конкуренты</h3>
+      <p>Мониторинг цен и позиций в поиске, история изменений у конкурентов и пересчёт маржи при каждом изменении.</p>
+      <div class="foot"><span class="dot"></span>история цен за 90 дней</div>
+    </div>
+
+    <div class="f">
+      <div class="ic-box" style="color:#0369a1">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+      </div>
+      <h3>Отзывы и вопросы</h3>
+      <p>Отзывы и вопросы с двух площадок в одном списке, тональность, шаблоны ответов и рейтинг по каждому товару.</p>
+      <div class="foot"><span class="dot"></span>без переходов в кабинеты</div>
+    </div>
+
+    <div class="f">
+      <div class="ic-box" style="color:#b45309">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10.5h18"/><circle cx="17" cy="15.5" r="1.3"/></svg>
+      </div>
+      <h3>Финансы и отчёты</h3>
+      <p>Отчёт о реализации, сверка начислений, выплаты и налоги. P&amp;L по магазину и выгрузка в Excel, Sheets и 1С.</p>
+      <div class="foot"><span class="dot"></span>сверка с кабинетом</div>
+    </div>
+
+    <div class="f">
+      <div class="ic-box" style="color:#be123c">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9.5 21V9"/></svg>
+      </div>
+      <h3>Карточки и SEO</h3>
+      <p>Ключевые запросы, заполненность характеристик, A/B-тест фото и подсказки, почему карточка не продаётся.</p>
+      <div class="foot"><span class="dot"></span>индекс готовности карточки</div>
+    </div>
+  </div>
+
+  <div class="process">
+    <div class="lbl">
+      <div class="t">Как это работает</div>
+      <div class="s">от подключения до решения</div>
+    </div>
+    <div class="step">
+      <div class="n">1</div>
+      <div><div class="t">Подключение</div><div class="s">Ozon и WB по API, ключи из кабинета</div></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+    <div class="step">
+      <div class="n">2</div>
+      <div><div class="t">Сбор данных</div><div class="s">каждые 15 минут, без расширений</div></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+    <div class="step">
+      <div class="n">3</div>
+      <div><div class="t">Расчёт</div><div class="s">юнит-экономика по каждому SKU</div></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+    <div class="step">
+      <div class="n">4</div>
+      <div><div class="t">Решение</div><div class="s">что поднять в цене, что докупить</div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

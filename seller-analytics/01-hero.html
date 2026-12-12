@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Полка — лендинг</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .canvas { width: 1600px; height: 820px; }
+
+  .glow-a {
+    position: absolute; width: 900px; height: 900px; right: -160px; top: -320px;
+    background: radial-gradient(circle, rgba(79,70,229,.14), rgba(79,70,229,0) 62%);
+  }
+  .glow-b {
+    position: absolute; width: 760px; height: 760px; left: -260px; bottom: -380px;
+    background: radial-gradient(circle, rgba(14,159,106,.10), rgba(14,159,106,0) 65%);
+  }
+
+  /* nav */
+  .nav {
+    position: relative; height: 92px; padding: 0 80px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .word { font-size: 21px; font-weight: 700; letter-spacing: -.035em; }
+  .brand .word b { color: var(--indigo); }
+  .nav-links { display: flex; gap: 34px; margin-left: 56px; }
+  .nav-links a { font-size: 14.5px; font-weight: 500; color: var(--ink2); text-decoration: none; }
+  .nav-right { display: flex; align-items: center; gap: 22px; }
+  .nav-right .login { font-size: 14.5px; font-weight: 500; color: var(--ink2); }
+  .nav-btn {
+    height: 42px; padding: 0 18px; border-radius: 12px; background: var(--ink); color: #fff;
+    font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+  }
+
+  /* hero */
+  .hero {
+    position: relative; padding: 34px 80px 0;
+    display: grid; grid-template-columns: 700px 1fr; gap: 40px;
+  }
+  .hero-left { padding-top: 84px; }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 10px; height: 32px; padding: 0 13px 0 10px;
+    border-radius: 999px; background: rgba(255,255,255,.75); border: 1px solid var(--line);
+    font-size: 12.5px; font-weight: 500; color: var(--ink2);
+    box-shadow: var(--shadow-s);
+  }
+  h1 {
+    margin: 24px 0 0; font-family: "InterD", "Inter", sans-serif; font-weight: 600;
+    font-size: 63px; line-height: 1.04; letter-spacing: -.042em;
+  }
+  h1 .hl { white-space: nowrap; }
+  h1 em { font-style: normal; color: var(--indigo); }
+  .lede {
+    margin: 24px 0 0; font-size: 17.5px; line-height: 1.55; color: #545a63; max-width: 580px;
+    letter-spacing: -.005em;
+  }
+  .cta { display: flex; align-items: center; gap: 12px; margin-top: 34px; }
+  .micro {
+    display: flex; align-items: center; gap: 18px; margin-top: 22px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .micro span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* right visual */
+  .visual { position: relative; height: 700px; }
+  .win {
+    position: absolute; right: 0; top: 6px; width: 656px;
+    background: #fff; border: 1px solid var(--line); border-radius: 24px;
+    box-shadow: var(--shadow-l); overflow: hidden;
+  }
+  .win-top {
+    height: 58px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .win-top .left { display: flex; align-items: center; gap: 12px; }
+  .win-tabs { display: flex; gap: 18px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .win-tabs .on { color: var(--ink); font-weight: 600; }
+  .win-body { padding: 22px 24px 20px; }
+  .krow { display: flex; align-items: flex-start; justify-content: space-between; }
+  .klabel { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .kval { font-size: 40px; font-weight: 700; letter-spacing: -.035em; margin-top: 6px; }
+  .kval small { font-size: 22px; font-weight: 600; color: var(--faint); margin-left: 4px; letter-spacing: 0; }
+  .chart-wrap { margin-top: 8px; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); margin-top: 4px; }
+  .wstats { display: flex; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+  .wstat { flex: 1; }
+  .wstat + .wstat { padding-left: 18px; border-left: 1px solid var(--line-soft); }
+  .wstat .l { font-size: 11.5px; color: var(--muted); }
+  .wstat .v { font-size: 19px; font-weight: 650; letter-spacing: -.02em; margin-top: 3px; }
+  .wstat .d { font-size: 11px; font-weight: 600; margin-top: 2px; }
+
+  .float-a {
+    position: absolute; left: -70px; top: 208px; width: 232px;
+    background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 15px 16px 16px;
+    box-shadow: var(--shadow-l);
+  }
+  .float-a .l { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .float-a .v { font-size: 27px; font-weight: 700; letter-spacing: -.03em; margin-top: 7px; }
+  .float-a .v small { font-size: 15px; color: var(--faint); font-weight: 600; }
+  .float-a .r { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .float-a .r .t { font-size: 11.5px; color: var(--muted); }
+
+  .float-b {
+    position: absolute; right: -30px; top: 612px; width: 276px;
+    background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 13px 15px;
+    box-shadow: var(--shadow-l); display: flex; align-items: center; gap: 12px;
+  }
+  .float-b .t1 { font-size: 13px; font-weight: 650; letter-spacing: -.01em; }
+  .float-b .t2 { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .statusbar {
+    display: flex; align-items: center; gap: 9px;
+    border-top: 1px solid var(--line-soft); background: #fcfbf8;
+    padding: 13px 24px; font-size: 12px; color: var(--ink2);
+  }
+
+  /* metrics strip */
+  .strip {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 110px;
+    border-top: 1px solid var(--line); background: rgba(255,255,255,.4);
+    padding: 0 80px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
+  }
+  .m { display: flex; flex-direction: column; gap: 4px; }
+  .m .v { font-size: 27px; font-weight: 700; letter-spacing: -.03em; }
+  .m .v span { font-size: 15px; font-weight: 600; color: var(--faint); }
+  .m .l { font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="glow-a"></div>
+  <div class="glow-b"></div>
+
+  <header class="nav">
+    <div style="display:flex;align-items:center">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 30 30">
+          <rect width="30" height="30" rx="9" fill="#14161a"/>
+          <rect x="7.5" y="8" width="15" height="4.6" rx="1.7" fill="#fff"/>
+          <rect x="7.5" y="15.6" width="9.6" height="4.6" rx="1.7" fill="#fff" opacity=".5"/>
+          <rect x="19.4" y="15.6" width="3.1" height="4.6" rx="1.5" fill="#4f46e5"/>
+        </svg>
+        <div class="word">полка<b>.</b></div>
+      </div>
+      <nav class="nav-links">
+        <a>Возможности</a>
+        <a>Юнит-экономика</a>
+        <a>Реклама</a>
+        <a>Тарифы</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <div class="login">Войти</div>
+      <div class="nav-btn">Подключить магазин
+        <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="hero-left">
+      <div class="hero-pill">
+        <span class="dot" style="background:var(--ozon)"></span>
+        <span class="dot" style="background:var(--wb)"></span>
+        Аналитика для продавцов Ozon и Wildberries
+      </div>
+
+      <h1>Считайте <span class="hl"><em>прибыль</em></span>,<br>а не оборот</h1>
+
+      <p class="lede">
+        Подключите кабинеты Ozon и WB — и увидите реальную маржу по каждому SKU:
+        с комиссиями, логистикой, рекламой, возвратами и налогами. В одном окне,
+        обновление каждые 15 минут.
+      </p>
+
+      <div class="cta">
+        <div class="btn btn-primary">Подключить магазин
+          <svg class="ic" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </div>
+        <div class="btn btn-ghost">
+          <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>
+          Демо-кабинет
+        </div>
+      </div>
+
+      <div class="micro">
+        <span>
+          <svg class="ic" style="width:14px;height:14px;color:var(--green)" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+          14 дней бесплатно
+        </span>
+        <span>
+          <svg class="ic" style="width:14px;height:14px;color:var(--green)" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+          Подключение по API за 2 минуты
+        </span>
+        <span>
+          <svg class="ic" style="width:14px;height:14px;color:var(--green)" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+          Карта не нужна
+        </span>
+      </div>
+    </div>
+
+    <div class="visual">
+      <div class="win">
+        <div class="win-top">
+          <div class="left">
+            <svg width="22" height="22" viewBox="0 0 30 30">
+              <rect width="30" height="30" rx="9" fill="#14161a"/>
+              <rect x="7.5" y="8" width="15" height="4.6" rx="1.7" fill="#fff"/>
+              <rect x="7.5" y="15.6" width="9.6" height="4.6" rx="1.7" fill="#fff" opacity=".5"/>
+            </svg>
+            <div class="win-tabs"><span class="on">Обзор</span><span>Товары</span><span>Реклама</span><span>Остатки</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="pill" style="height:28px;font-size:11.5px"><span class="dot" style="background:var(--ozon)"></span><span class="dot" style="background:var(--wb)"></span>Все магазины</span>
+            <span class="pill" style="height:28px;font-size:11.5px;color:var(--ink2)">1–30 ноя</span>
+          </div>
+        </div>
+
+        <div class="win-body">
+          <div class="krow">
+            <div>
+              <div class="klabel">Выручка за ноябрь</div>
+              <div class="kval num">3 842 900 <small>₽</small></div>
+            </div>
+            <div style="text-align:right;padding-top:4px">
+              <div class="delta up">
+                <svg class="ic" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+                12,4%
+              </div>
+              <div style="font-size:11.5px;color:var(--faint);margin-top:6px">к октябрю</div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg id="heroChart" width="608" height="196"></svg>
+            <div class="axis"><span>1 ноя</span><span>8 ноя</span><span>15 ноя</span><span>22 ноя</span><span>30 ноя</span></div>
+          </div>
+
+          <div class="wstats">
+            <div class="wstat">
+              <div class="l">Заказы</div>
+              <div class="v num">12 480</div>
+              <div class="d" style="color:var(--green)">+8,1%</div>
+            </div>
+            <div class="wstat">
+              <div class="l">Маржинальность</div>
+              <div class="v num">18,2%</div>
+              <div class="d" style="color:var(--red)">−1,4 п.п.</div>
+            </div>
+            <div class="wstat">
+              <div class="l">ДРР</div>
+              <div class="v num">7,4%</div>
+              <div class="d" style="color:var(--green)">−2,0 п.п.</div>
+            </div>
+            <div class="wstat">
+              <div class="l">Выкуп</div>
+              <div class="v num">92,4%</div>
+              <div class="d" style="color:var(--green)">+1,1 п.п.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="statusbar">
+          <span class="dot" style="background:var(--green);box-shadow:0 0 0 3px var(--green-soft)"></span>
+          <span><b>Ozon и WB синхронизированы</b> · 3 магазина · обновлено 2 минуты назад</span>
+          <span style="margin-left:auto;color:var(--indigo);font-weight:600">Настроить →</span>
+        </div>
+      </div>
+
+      <div class="float-a">
+        <div class="l">Чистая прибыль</div>
+        <div class="v num">612 400 <small>₽</small></div>
+        <div class="r">
+          <div class="delta up" style="font-size:11px">
+            <svg class="ic" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>4,1%
+          </div>
+          <div class="t">после всех расходов</div>
+        </div>
+      </div>
+
+
+    </div>
+  </main>
+
+  <div class="strip">
+    <div class="m"><div class="v num">2 400<span>+</span></div><div class="l">продавцов считают маржу в «Полке»</div></div>
+    <div class="m"><div class="v num">18,4<span> млрд ₽</span></div><div class="l">оборота под аналитикой</div></div>
+    <div class="m"><div class="v num">15<span> мин</span></div><div class="l">частота обновления данных</div></div>
+    <div class="m"><div class="v num">4,9<span> / 5</span></div><div class="l">средняя оценка сервиса</div></div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+  const data = [38,42,40,47,45,52,49,56,61,58,64,60,68,72,69,75,81,78,86,83,90,94,88,97,103,99,108,112,106,118];
+  Chart.areaChart(document.getElementById("heroChart"), data, {
+    stroke: "#4f46e5", fill: "#4f46e5", fillTop: .16, width: 2.4, padT: 16, padB: 18, tension: .9
+  });
+</script>
+</body>
+</html>

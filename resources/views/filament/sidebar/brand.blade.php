@@ -1,0 +1,9 @@
+<div class="pdash-side-brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect class="pdash-logo-mark" width="30" height="30" rx="9" fill="#14161a"/>
+        <rect class="pdash-logo-bar" x="7.5" y="8" width="15" height="4.6" rx="1.7" fill="#fff"/>
+        <rect class="pdash-logo-bar pdash-logo-bar--muted" x="7.5" y="15.6" width="9.6" height="4.6" rx="1.7" fill="#fff" opacity=".5"/>
+        <rect class="pdash-logo-accent" x="19.4" y="15.6" width="3.1" height="4.6" rx="1.5" fill="#4f46e5"/>
+    </svg>
+    <div class="name">полка<b>.</b></div>
+</div>

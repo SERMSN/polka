@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Полка — дашборд</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .canvas { width: 1600px; height: 950px; display: flex; background: #f4f3ef; }
+
+  /* ---------- sidebar ---------- */
+  .side {
+    width: 236px; flex: none; background: #fbfaf7; border-right: 1px solid var(--line);
+    padding: 20px 14px 16px; display: flex; flex-direction: column;
+  }
+  .side .brand { padding: 0 8px 18px; }
+  .ws {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px;
+    border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow-s);
+  }
+  .ws .av { width: 28px; height: 28px; border-radius: 8px; background: #14161a; color: #fff; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; }
+  .ws .n { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+  .ws .s { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .nav { margin-top: 18px; display: flex; flex-direction: column; gap: 2px; }
+  .nav .item {
+    display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 9px;
+    font-size: 13px; color: #4b5058; font-weight: 500;
+  }
+  .nav .item .ic { width: 17px; height: 17px; color: #8b9098; }
+  .nav .item.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: var(--shadow-s); border: 1px solid var(--line); }
+  .nav .item.on .ic { color: var(--indigo); }
+  .nav .cap { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #b0b4ba; font-weight: 600; padding: 16px 10px 6px; }
+  .nav .badge { margin-left: auto; font-size: 10px; font-weight: 700; color: #fff; background: var(--red); border-radius: 999px; padding: 1px 6px; }
+  .side .sp { flex: 1; }
+  .side .foot { border-top: 1px solid var(--line-soft); padding-top: 12px; margin-top: 12px; }
+  .me { display: flex; align-items: center; gap: 9px; padding: 6px 8px; }
+  .me .av { width: 28px; height: 28px; border-radius: 50%; background: #e6e2d9; color: #5b5548; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; }
+  .me .n { font-size: 12px; font-weight: 600; }
+  .me .s { font-size: 10px; color: var(--muted); }
+
+  /* ---------- main ---------- */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    height: 60px; flex: none; padding: 0 26px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line); background: rgba(255,255,255,.62);
+  }
+  .crumbs { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .crumbs b { color: var(--ink); font-weight: 600; }
+  .top-right { display: flex; align-items: center; gap: 10px; }
+  .seg { display: flex; background: #ecebe6; border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg div { height: 26px; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 550; color: #5b6068; border-radius: 7px; }
+  .seg div.on { background: #fff; color: var(--ink); box-shadow: var(--shadow-s); }
+  .tbtn {
+    height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: #fff;
+    display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 550; color: var(--ink2);
+  }
+
+  .content { padding: 22px 26px 0; display: flex; flex-direction: column; gap: 16px; }
+  .title-row { display: flex; align-items: flex-end; justify-content: space-between; }
+  .title-row h1 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -.03em; }
+  .title-row .sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 12px; box-shadow: var(--shadow-s); position: relative; overflow: hidden; }
+  .kpi .l { font-size: 11.5px; color: var(--muted); font-weight: 500; display: flex; align-items: center; justify-content: space-between; }
+  .kpi .v { font-size: 26px; font-weight: 700; letter-spacing: -.035em; margin-top: 6px; }
+  .kpi .v small { font-size: 14px; color: var(--faint); font-weight: 600; }
+  .kpi .b { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+  .kpi .b .t { font-size: 10.5px; color: var(--faint); }
+  .kpi .spark { position: absolute; right: 0; bottom: 0; opacity: .95; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 372px; gap: 14px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-s); }
+  .p-head { padding: 15px 18px 0; display: flex; align-items: flex-start; justify-content: space-between; }
+  .p-head .t { font-size: 13.5px; font-weight: 650; letter-spacing: -.015em; }
+  .p-head .s { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: #5b6068; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .lg-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  .chart-area { padding: 6px 12px 10px 8px; position: relative; }
+  .tt {
+    position: absolute; background: #14161a; color: #fff; border-radius: 10px; padding: 9px 11px;
+    font-size: 11px; box-shadow: 0 12px 26px -12px rgba(0,0,0,.5); pointer-events: none;
+  }
+  .tt .t { color: #a9adb5; font-size: 10px; margin-bottom: 5px; }
+  .tt .r { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .tt .r b { font-weight: 600; }
+
+  .alerts { display: flex; flex-direction: column; }
+  .alert { display: flex; gap: 11px; padding: 12px 14px; border-top: 1px solid var(--line-soft); }
+  .alert:first-of-type { border-top: 0; }
+  .alert .ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+  .alert .t { font-size: 12.3px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+  .alert .s { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .alert .act { font-size: 10.5px; font-weight: 600; margin-top: 6px; }
+
+  .row3 { display: grid; grid-template-columns: 1fr 372px; gap: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: #9ba0a7; font-weight: 600; text-align: right; padding: 10px 10px; border-bottom: 1px solid var(--line-soft); }
+  th:first-child { text-align: left; padding-left: 18px; }
+  td { padding: 9px 10px; border-bottom: 1px solid #f6f4ef; font-size: 12.3px; text-align: right; font-variant-numeric: tabular-nums; }
+  td:first-child { text-align: left; padding-left: 18px; }
+  tr:last-child td { border-bottom: 0; }
+  .prod { display: flex; align-items: center; gap: 9px; }
+  .thumb { width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center; }
+  .prod .nm { font-size: 12.3px; font-weight: 600; letter-spacing: -.012em; }
+  .prod .sk { font-size: 10px; color: var(--faint); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .bar { height: 4px; border-radius: 3px; background: #eeece6; width: 62px; overflow: hidden; margin-left: auto; }
+  .bar i { display: block; height: 100%; border-radius: 3px; }
+
+  th:last-child, td:last-child { padding-right: 18px; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; padding: 8px 18px 16px; }
+  .dl { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+  .dl .it { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #4b5058; }
+  .dl .it .d { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .dl .it .v { margin-left: auto; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- sidebar -->
+  <aside class="side">
+    <div class="brand" style="display:flex;align-items:center;gap:9px">
+      <svg width="26" height="26" viewBox="0 0 30 30">
+        <rect width="30" height="30" rx="9" fill="#14161a"/>
+        <rect x="7.5" y="8" width="15" height="4.6" rx="1.7" fill="#fff"/>
+        <rect x="7.5" y="15.6" width="9.6" height="4.6" rx="1.7" fill="#fff" opacity=".5"/>
+        <rect x="19.4" y="15.6" width="3.1" height="4.6" rx="1.5" fill="#4f46e5"/>
+      </svg>
+      <div style="font-size:18px;font-weight:700;letter-spacing:-.035em">полка<span style="color:var(--indigo)">.</span></div>
+    </div>
+
+    <div class="ws">
+      <div class="av">ИС</div>
+      <div><div class="n">ИП Смирнов</div><div class="s">3 магазина · Ozon + WB</div></div>
+      <svg class="ic" style="width:14px;height:14px;margin-left:auto;color:#b0b4ba" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg>
+    </div>
+
+    <div class="nav">
+      <div class="item on">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        Обзор
+      </div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5"/></svg>
+        Товары
+      </div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6"/></svg>
+        Реклама
+      </div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20v-5M11 20V8M16 20v-8M21 20V4"/></svg>
+        Остатки
+      </div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 12.5V4a1 1 0 011-1h8.5l8.5 8.5-9 9L3 12.5z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>
+        Цены
+      </div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>
+        Отзывы
+        <span class="badge">12</span>
+      </div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10.5h18"/></svg>
+        Финансы
+      </div>
+
+      <div class="cap">Инструменты</div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9.5 21V9"/></svg>
+        Карточки
+      </div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Отчёты
+      </div>
+      <div class="item">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1v.2a2 2 0 11-4 0v-.1A1.6 1.6 0 005 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8"/></svg>
+        Настройки
+      </div>
+    </div>
+
+    <div class="sp"></div>
+
+    <div style="margin:0 2px">
+      <div style="padding:12px 13px;border-radius:12px;background:linear-gradient(180deg,#eeecfd,#f6f5ff);border:1px solid #e2defb">
+        <div style="font-size:12px;font-weight:650;letter-spacing:-.01em">Попробуйте «Сценарии»</div>
+        <div style="font-size:10.5px;color:#6b6a86;line-height:1.4;margin-top:3px">Посчитайте прибыль, если поднять цену на 5%</div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="me">
+        <div class="av">АС</div>
+        <div><div class="n">Алексей С.</div><div class="s">Владелец</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="crumbs">Кабинет <span style="color:#cfcbc2">/</span> <b>Обзор</b></div>
+      <div class="top-right">
+        <div class="seg">
+          <div class="on">Все</div>
+          <div><span class="dot" style="background:var(--ozon)"></span>Ozon</div>
+          <div><span class="dot" style="background:var(--wb)"></span>WB</div>
+        </div>
+        <div class="tbtn">
+          <svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          1–30 ноября
+        </div>
+        <div class="tbtn">
+          <svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4M4 20h16"/></svg>
+          Экспорт
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="title-row">
+        <div>
+          <h1>Обзор</h1>
+          <div class="sub">3 магазина · данные обновлены 2 минуты назад</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pill"><span class="dot" style="background:var(--green)"></span>Все системы работают</span>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="l">Выручка</div>
+          <div class="v num">3 842 900 <small>₽</small></div>
+          <div class="b"><span class="delta up">+12,4%</span><span class="t">к октябрю</span></div>
+          <svg class="spark" id="s1" width="110" height="46"></svg>
+        </div>
+        <div class="kpi">
+          <div class="l">Заказы</div>
+          <div class="v num">12 480</div>
+          <div class="b"><span class="delta up">+8,1%</span><span class="t">к октябрю</span></div>
+          <svg class="spark" id="s2" width="110" height="46"></svg>
+        </div>
+        <div class="kpi">
+          <div class="l">Средний чек</div>
+          <div class="v num">1 124 <small>₽</small></div>
+          <div class="b"><span class="delta up">+2,6%</span><span class="t">к октябрю</span></div>
+          <svg class="spark" id="s3" width="110" height="46"></svg>
+        </div>
+        <div class="kpi">
+          <div class="l">Чистая прибыль</div>
+          <div class="v num">612 400 <small>₽</small></div>
+          <div class="b"><span class="delta down">−3,1%</span><span class="t">к октябрю</span></div>
+          <svg class="spark" id="s4" width="110" height="46"></svg>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="panel">
+          <div class="p-head">
+            <div>
+              <div class="t">Выручка и чистая прибыль</div>
+              <div class="s">по дням, 1–30 ноября 2026</div>
+            </div>
+            <div class="legend">
+              <span><i class="lg-dot" style="background:#4f46e5"></i>Выручка</span>
+              <span><i class="lg-dot" style="background:#0e9f6a"></i>Прибыль</span>
+            </div>
+          </div>
+          <div class="chart-area">
+            <svg id="mainChart" width="872" height="268"></svg>
+            <div class="tt" style="left:596px;top:30px">
+              <div class="t">22 ноября</div>
+              <div class="r"><i class="lg-dot" style="background:#4f46e5"></i>Выручка <b>168 400 ₽</b></div>
+              <div class="r"><i class="lg-dot" style="background:#0e9f6a"></i>Прибыль <b>31 200 ₽</b></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:0 10px;font-size:10.5px;color:var(--faint);margin-top:2px">
+              <span>1 ноя</span><span>8 ноя</span><span>15 ноя</span><span>22 ноя</span><span>30 ноя</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel alerts">
+          <div class="p-head" style="padding-bottom:10px">
+            <div>
+              <div class="t">Требует внимания <span style="color:var(--red);font-weight:700">3</span></div>
+              <div class="s">автоматические проверки</div>
+            </div>
+            <div style="font-size:11px;font-weight:600;color:var(--indigo)">Все →</div>
+          </div>
+
+          <div class="alert" style="border-top:1px solid var(--line-soft)">
+            <div class="ico" style="background:var(--red-soft);color:var(--red)">
+              <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+            </div>
+            <div>
+              <div class="t">Термокружка 500 мл — хватит на 6 дней</div>
+              <div class="s">При текущем темпе продаж SKU уйдёт в ноль 6 декабря. Пора создать поставку.</div>
+              <div class="act" style="color:var(--red)">Рассчитать поставку →</div>
+            </div>
+          </div>
+
+          <div class="alert">
+            <div class="ico" style="background:var(--amber-soft);color:var(--amber)">
+              <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5M12 16h.01"/></svg>
+            </div>
+            <div>
+              <div class="t">Кампания «Поиск-авто»: ДРР 31%</div>
+              <div class="s">Выше вашего порога 25%. За неделю кампания съела 48 200 ₽ маржи.</div>
+              <div class="act" style="color:var(--amber)">Снизить ставку →</div>
+            </div>
+          </div>
+
+          <div class="alert">
+            <div class="ico" style="background:#e8f1fe;color:#1668d6">
+              <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>
+            </div>
+            <div>
+              <div class="t">12 новых отзывов без ответа</div>
+              <div class="s">Средняя оценка 4,6. Два отзыва — 1–2 звезды, отвечайте первыми.</div>
+              <div class="act" style="color:#1668d6">Открыть отзывы →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row3">
+        <div class="panel">
+          <div class="p-head" style="padding-bottom:2px">
+            <div>
+              <div class="t">Топ товаров по выручке</div>
+              <div class="s">ноябрь · 4 из 1 248 SKU</div>
+            </div>
+            <div style="font-size:11px;font-weight:600;color:var(--indigo)">Все товары →</div>
+          </div>
+          <table>
+            <tr>
+              <th>Товар</th><th>Продажи</th><th>Выручка</th><th>Маржа</th><th>ДРР</th><th>Остаток</th>
+            </tr>
+            <tr>
+              <td><div class="prod">
+                <div class="thumb" style="background:linear-gradient(135deg,#e9e6ff,#d6d2fb)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6e63e8" stroke-width="1.7" stroke-linecap="round"><path d="M6 8h12l-1.2 10.2a2 2 0 01-2 1.8H9.2a2 2 0 01-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+                </div>
+                <div><div class="nm">Термокружка 500 мл</div><div class="sk">Ozon · 184-203-99</div></div>
+              </div></td>
+              <td>1 842</td><td><b>1 290 400 ₽</b></td><td style="color:var(--green);font-weight:650">26,4%</td><td>8,2%</td>
+              <td><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span style="color:var(--red);font-size:11px">6 дн.</span><div class="bar"><i style="width:20%;background:var(--red)"></i></div></div></td>
+            </tr>
+            <tr>
+              <td><div class="prod">
+                <div class="thumb" style="background:linear-gradient(135deg,#e4f5ee,#cdeee0)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0e9f6a" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6"/></svg>
+                </div>
+                <div><div class="nm">Органайзер для кухни</div><div class="sk">WB · 77-314-02</div></div>
+              </div></td>
+              <td>2 106</td><td><b>948 700 ₽</b></td><td style="color:var(--green);font-weight:650">31,8%</td><td>5,4%</td>
+              <td><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span style="color:var(--muted);font-size:11px">24 дн.</span><div class="bar"><i style="width:62%;background:var(--green)"></i></div></div></td>
+            </tr>
+            <tr>
+              <td><div class="prod">
+                <div class="thumb" style="background:linear-gradient(135deg,#fdeee0,#fadcc4)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="1.7" stroke-linecap="round"><path d="M4 9l8-5 8 5v10a2 2 0 01-2 2H6a2 2 0 01-2-2V9z"/><path d="M9 21v-6h6v6"/></svg>
+                </div>
+                <div><div class="nm">Светильник настенный</div><div class="sk">Ozon · 210-887-15</div></div>
+              </div></td>
+              <td>604</td><td><b>712 300 ₽</b></td><td style="color:var(--amber);font-weight:650">12,1%</td><td>18,6%</td>
+              <td><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span style="color:var(--muted);font-size:11px">41 дн.</span><div class="bar"><i style="width:88%;background:var(--green)"></i></div></div></td>
+            </tr>
+            <tr>
+              <td><div class="prod">
+                <div class="thumb" style="background:linear-gradient(135deg,#e6f0fd,#cfe1fb)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1668d6" stroke-width="1.7" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg>
+                </div>
+                <div><div class="nm">Набор полотенец, 3 шт.</div><div class="sk">WB · 65-902-41</div></div>
+              </div></td>
+              <td>1 370</td><td><b>584 900 ₽</b></td><td style="color:var(--green);font-weight:650">22,7%</td><td>6,9%</td>
+              <td><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span style="color:var(--muted);font-size:11px">33 дн.</span><div class="bar"><i style="width:74%;background:var(--green)"></i></div></div></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="p-head" style="padding-bottom:4px">
+            <div>
+              <div class="t">Структура выручки</div>
+              <div class="s">по категориям, ноябрь</div>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <svg id="donut" width="112" height="112"></svg>
+            <div class="dl">
+              <div class="it"><i class="d" style="background:#4f46e5"></i>Дом и кухня<span class="v">41%</span></div>
+              <div class="it"><i class="d" style="background:#0e9f6a"></i>Товары для дачи<span class="v">27%</span></div>
+              <div class="it"><i class="d" style="background:#f0a028"></i>Электроника<span class="v">19%</span></div>
+              <div class="it"><i class="d" style="background:#d6d2fb"></i>Остальное<span class="v">13%</span></div>
+            </div>
+          </div>
+          <div style="margin:0 18px 16px;padding-top:12px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:11px;color:var(--muted)">Маржа по категориям</div>
+            <div style="font-size:11px;font-weight:600;color:var(--indigo)">Отчёт →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+  const rev = [92,98,95,104,101,110,108,118,114,124,120,131,127,138,134,146,141,152,148,158,154,168,162,174,170,181,176,188,183,196];
+  const prof = [14,15,14,17,16,18,17,19,18,20,19,21,20,22,21,23,22,24,23,25,24,26,25,27,26,28,27,29,28,31];
+  const svg = document.getElementById("mainChart");
+  svg.innerHTML = "";
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  // grid + y labels
+  const ys = [0, 1, 2, 3, 4];
+  ys.forEach((i) => {
+    const y = 14 + i * ((268 - 34) / 4);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", 44); line.setAttribute("x2", 872); line.setAttribute("y1", y); line.setAttribute("y2", y);
+    line.setAttribute("stroke", "#f1efe9"); line.setAttribute("stroke-width", 1);
+    svg.appendChild(line);
+    const tx = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    tx.setAttribute("x", 0); tx.setAttribute("y", y + 3.5);
+    tx.setAttribute("font-size", 10); tx.setAttribute("fill", "#a6aab1"); tx.setAttribute("font-family", "Inter");
+    tx.textContent = ["200 тыс", "150 тыс", "100 тыс", "50 тыс", "0"][i];
+    svg.appendChild(tx);
+  });
+
+  function draw(data, color, gradId, w, h, yMax, fill) {
+    const pts = data.map((v, i) => [44 + (i / (data.length - 1)) * (w - 44), 14 + (1 - v / yMax) * (h - 34)]);
+    if (fill) {
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      const gr = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
+      gr.setAttribute("id", gradId); gr.setAttribute("x1", 0); gr.setAttribute("y1", 0); gr.setAttribute("x2", 0); gr.setAttribute("y2", 1);
+      const s1 = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+      s1.setAttribute("offset", "0%"); s1.setAttribute("stop-color", color); s1.setAttribute("stop-opacity", .14);
+      const s2 = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+      s2.setAttribute("offset", "100%"); s2.setAttribute("stop-color", color); s2.setAttribute("stop-opacity", 0);
+      gr.appendChild(s1); gr.appendChild(s2); defs.appendChild(gr); svg.appendChild(defs);
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", Chart.smoothPath(pts) + ` L ${pts[pts.length-1][0]} ${h-20} L 44 ${h-20} Z`);
+      p.setAttribute("fill", `url(#${gradId})`);
+      svg.appendChild(p);
+    }
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    line.setAttribute("d", Chart.smoothPath(pts));
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", color);
+    line.setAttribute("stroke-width", 2);
+    line.setAttribute("stroke-linecap", "round");
+    svg.appendChild(line);
+    return pts;
+  }
+  draw(rev, "#4f46e5", "gRev", 872, 268, 200, true);
+  const ppts = draw(prof, "#0e9f6a", "gProf", 872, 268, 200, false);
+  // hover marker at index 21
+  const hx = ppts[21][0], hy = ppts[21][1];
+  const vline = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  vline.setAttribute("x1", hx); vline.setAttribute("x2", hx); vline.setAttribute("y1", 14); vline.setAttribute("y2", 246);
+  vline.setAttribute("stroke", "#c9c5f6"); vline.setAttribute("stroke-width", 1.4); vline.setAttribute("stroke-dasharray", "3 3");
+  svg.appendChild(vline);
+  [[hx, hy, "#0e9f6a"], [hx, 14 + (1 - rev[21] / 200) * 232, "#4f46e5"]].forEach(([x, y, c]) => {
+    const out = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    out.setAttribute("cx", x); out.setAttribute("cy", y); out.setAttribute("r", 5); out.setAttribute("fill", "#fff");
+    out.setAttribute("stroke", c); out.setAttribute("stroke-width", 2.4);
+    svg.appendChild(out);
+  });
+
+  // sparks
+  const sparks = [["s1", [12,14,13,16,15,18,17,20,19,22,21,24], "#4f46e5"], ["s2", [8,9,8,11,10,12,11,13,12,14,13,15], "#0e9f6a"], ["s3", [10,10,11,10,11,12,11,12,13,12,13,14], "#4f46e5"], ["s4", [20,19,21,18,19,17,18,16,17,15,16,14], "#d9453d"]];
+  sparks.forEach(([id, d, c]) => {
+    const el = document.getElementById(id);
+    const pts = d.map((v, i) => [(i / (d.length - 1)) * 110, 44 - ((v - Math.min(...d)) / (Math.max(...d) - Math.min(...d) || 1)) * 34]);
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", Chart.smoothPath(pts));
+    p.setAttribute("fill", "none"); p.setAttribute("stroke", c); p.setAttribute("stroke-width", 1.8);
+    p.setAttribute("opacity", .55); p.setAttribute("stroke-linecap", "round");
+    el.appendChild(p);
+  });
+
+  Chart.donutChart(document.getElementById("donut"), [
+    { value: 41, color: "#4f46e5" },
+    { value: 27, color: "#0e9f6a" },
+    { value: 19, color: "#f0a028" },
+    { value: 13, color: "#d6d2fb" },
+  ], { size: 112, stroke: 15, gap: 2 });
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../polka.css';
+
+@source '../../../../app/Filament/Seller/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../app/Livewire/**/*';
+@source '../../../../resources/views/**/*';

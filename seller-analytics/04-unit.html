@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Полка — юнит-экономика</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .canvas { width: 1600px; height: 800px; padding: 0 80px; }
+
+  .head { display: flex; align-items: flex-start; justify-content: space-between; padding: 42px 0 24px; }
+  .head h1 { margin: 10px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -.035em; }
+  .chips { display: flex; gap: 8px; margin-top: 14px; }
+  .head .right { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+  .seg { display: flex; background: #ecebe6; border-radius: 10px; padding: 3px; }
+  .seg div { height: 30px; padding: 0 14px; display: flex; align-items: center; font-size: 12.5px; font-weight: 550; color: #5b6068; border-radius: 8px; }
+  .seg div.on { background: #fff; color: var(--ink); box-shadow: var(--shadow-s); }
+  .btn-s { height: 36px; padding: 0 16px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 396px; gap: 18px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-s); }
+  .p-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 22px 0; }
+  .p-head .t { font-size: 15px; font-weight: 650; letter-spacing: -.02em; }
+  .p-head .s { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .wf-wrap { padding: 4px 10px 0; }
+
+  .stats { display: flex; border-top: 1px solid var(--line-soft); margin-top: 6px; }
+  .st { flex: 1; padding: 15px 22px 17px; }
+  .st + .st { border-left: 1px solid var(--line-soft); }
+  .st .l { font-size: 11px; color: var(--muted); }
+  .st .v { font-size: 22px; font-weight: 700; letter-spacing: -.03em; margin-top: 4px; }
+  .st .v small { font-size: 13px; color: var(--faint); font-weight: 600; }
+  .st .d { font-size: 11px; font-weight: 600; margin-top: 2px; }
+
+  .donut-wrap { display: flex; align-items: center; gap: 18px; padding: 14px 22px 20px; }
+  .dl { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .dl .it { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4b5058; }
+  .dl .it .d { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .dl .it .v { margin-left: auto; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #9ba0a7; font-weight: 600; text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); }
+  th:first-child { text-align: left; padding-left: 22px; }
+  td { padding: 11px 12px; border-bottom: 1px solid #f6f4ef; font-size: 12.8px; text-align: right; font-variant-numeric: tabular-nums; }
+  td:first-child { text-align: left; padding-left: 22px; }
+  tr:last-child td { border-bottom: 0; }
+  .sc-name { font-weight: 600; letter-spacing: -.01em; }
+  .sc-sub { font-size: 10.5px; color: var(--faint); margin-top: 2px; }
+  .best td { background: #f4fbf7; }
+  .tag-best { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--green); background: var(--green-soft); border-radius: 5px; padding: 2px 6px; margin-left: 7px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="head">
+    <div>
+      <div class="eyebrow">Юнит-экономика · карточка товара</div>
+      <h1>Термокружка 500 мл, чёрная</h1>
+      <div class="chips">
+        <span class="pill"><span class="dot" style="background:var(--ozon)"></span>Ozon</span>
+        <span class="pill" style="font-variant-numeric:tabular-nums">SKU 184-203-99</span>
+        <span class="pill">1 200 продаж / мес</span>
+        <span class="pill">цена 1 075 ₽</span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="seg"><div class="on">За месяц</div><div>На единицу</div></div>
+      <div class="btn-s">Сценарии
+        <svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="p-head">
+        <div>
+          <div class="t">Из чего складывается прибыль</div>
+          <div class="s">ноябрь 2026 · 1 200 шт · все расходы маркетплейса и налоги</div>
+        </div>
+        <div class="legend" style="display:flex;gap:14px;font-size:11px;color:#5b6068;padding-top:2px">
+          <span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:2px;background:#4f46e5"></i>Доход</span>
+          <span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:2px;background:#d9d3c6"></i>Расход</span>
+          <span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:2px;background:#0e9f6a"></i>Прибыль</span>
+        </div>
+      </div>
+
+      <div class="wf-wrap">
+        <svg id="wf" width="1000" height="412"></svg>
+      </div>
+
+      <div class="stats">
+        <div class="st">
+          <div class="l">Прибыль на единицу</div>
+          <div class="v num">275 <small>₽</small></div>
+          <div class="d" style="color:var(--muted)">25,6% от цены</div>
+        </div>
+        <div class="st">
+          <div class="l">Чистая прибыль за месяц</div>
+          <div class="v num">330 200 <small>₽</small></div>
+          <div class="d" style="color:var(--green)">+6,2% к октябрю</div>
+        </div>
+        <div class="st">
+          <div class="l">Точка безубыточности</div>
+          <div class="v num">780 <small>шт / мес</small></div>
+          <div class="d" style="color:var(--muted)">запас 420 шт</div>
+        </div>
+        <div class="st">
+          <div class="l">ДРР</div>
+          <div class="v num">8,2%</div>
+          <div class="d" style="color:var(--amber)">порог 10%</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="panel">
+        <div class="p-head">
+          <div>
+            <div class="t">Структура цены</div>
+            <div class="s">доля каждой статьи в выручке</div>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <svg id="donut" width="118" height="118"></svg>
+          <div class="dl">
+            <div class="it"><i class="d" style="background:#c9a227"></i>Себестоимость<span class="v">33%</span></div>
+            <div class="it"><i class="d" style="background:#4f46e5"></i>Комиссия<span class="v">15%</span></div>
+            <div class="it"><i class="d" style="background:#7dd3b0"></i>Логистика и хранение<span class="v">9%</span></div>
+            <div class="it"><i class="d" style="background:#f0a028"></i>Реклама<span class="v">8%</span></div>
+            <div class="it"><i class="d" style="background:#c9c4b8"></i>Возвраты и налог<span class="v">9%</span></div>
+            <div class="it"><i class="d" style="background:#0e9f6a"></i>Прибыль<span class="v">26%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="flex:1">
+        <div class="p-head">
+          <div>
+            <div class="t">Что будет, если</div>
+            <div class="s">прибыль на единицу при разных решениях</div>
+          </div>
+        </div>
+        <table>
+          <tr><th>Сценарий</th><th>Прибыль/шт</th><th>Δ</th></tr>
+          <tr>
+            <td><div class="sc-name">Базовый</div><div class="sc-sub">1 075 ₽ · ДРР 8,2%</div></td>
+            <td><b>275 ₽</b></td><td style="color:var(--faint)">—</td>
+          </tr>
+          <tr class="best">
+            <td><div class="sc-name">ДРР 5%<span class="tag-best">лучше</span></div><div class="sc-sub">та же цена, чище реклама</div></td>
+            <td><b>310 ₽</b></td><td style="color:var(--green);font-weight:650">+35 ₽</td>
+          </tr>
+          <tr>
+            <td><div class="sc-name">Цена +5%</div><div class="sc-sub">1 129 ₽ · ДРР 12%</div></td>
+            <td><b>268 ₽</b></td><td style="color:var(--red);font-weight:650">−7 ₽</td>
+          </tr>
+          <tr>
+            <td><div class="sc-name">Цена −7%</div><div class="sc-sub">999 ₽ · ДРР 8,2%</div></td>
+            <td><b>214 ₽</b></td><td style="color:var(--red);font-weight:650">−61 ₽</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+  /* ---------- waterfall ---------- */
+  const W = 1000, H = 412;
+  const padTop = 46, padBottom = 44, padX = 12;
+  const plotH = H - padTop - padBottom;
+  const max = 1290000;
+
+  const items = [
+    { label: "Выручка", v: 1290000, type: "in" },
+    { label: "Себест.", v: -430000, type: "out" },
+    { label: "Комиссия", v: -193500, type: "out" },
+    { label: "Логистика", v: -96000, type: "out" },
+    { label: "Хранение", v: -18400, type: "out" },
+    { label: "Реклама", v: -105800, type: "out" },
+    { label: "Возвраты", v: -38700, type: "out" },
+    { label: "Налог", v: -77400, type: "out" },
+    { label: "Прибыль", v: 330200, type: "total" },
+  ];
+
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("wf");
+  const el = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+
+  const n = items.length;
+  const gap = 13;
+  const barW = (W - padX * 2 - gap * (n - 1)) / n;
+  const y = (v) => padTop + (1 - v / max) * plotH;
+
+  let run = 0;
+  const geo = items.map((it, i) => {
+    let top, bottom;
+    if (it.type === "in") { top = 0; bottom = it.v; run = it.v; }
+    else if (it.type === "out") { top = run; bottom = run + it.v; run = bottom; }
+    else { top = 0; bottom = it.v; }
+    const x = padX + i * (barW + gap);
+    return { ...it, x, top, bottom, i };
+  });
+
+  // baseline
+  svg.appendChild(el("line", { x1: padX, x2: W - padX, y1: y(0) + 0.5, y2: y(0) + 0.5, stroke: "#e7e4dd", "stroke-width": 1 }));
+
+  // connectors
+  geo.forEach((g, i) => {
+    if (i === geo.length - 1) return;
+    const lvl = g.type === "in" ? g.bottom : g.bottom;
+    const yy = y(lvl);
+    svg.appendChild(el("line", {
+      x1: g.x + barW, x2: g.x + barW + gap, y1: yy, y2: yy,
+      stroke: "#d9d4c9", "stroke-width": 1, "stroke-dasharray": "2 3",
+    }));
+  });
+
+  geo.forEach((g) => {
+    const h = Math.abs(y(g.top) - y(g.bottom));
+    const barH = Math.max(h, 3);
+    const yy = y(Math.max(g.top, g.bottom));
+    const fill = g.type === "in" ? "#4f46e5" : g.type === "total" ? "#0e9f6a" : (g.i === 1 ? "#c4bdad" : "#dcd6c9");
+    svg.appendChild(el("rect", { x: g.x, y: yy, width: barW, height: barH, rx: 5, fill }));
+
+    // value label
+    const vTxt = (g.v < 0 ? "−" : "") + Math.abs(g.v).toLocaleString("ru-RU");
+    const ty = yy - 9;
+    const t = el("text", {
+      x: g.x + barW / 2, y: ty, "text-anchor": "middle", "font-size": 11.5,
+      "font-family": "Inter", "font-weight": g.type === "out" ? 500 : 700,
+      fill: g.type === "out" ? "#6f6a5f" : (g.type === "total" ? "#0b7a52" : "#3d35c9"),
+    });
+    t.textContent = vTxt;
+    svg.appendChild(t);
+
+    // category label
+    const lt = el("text", {
+      x: g.x + barW / 2, y: H - 16, "text-anchor": "middle", "font-size": 11,
+      "font-family": "Inter", fill: g.type === "out" ? "#8a8578" : "#3c414a", "font-weight": g.type === "out" ? 400 : 600,
+    });
+    lt.textContent = g.label;
+    svg.appendChild(lt);
+  });
+
+  /* ---------- donut ---------- */
+  Chart.donutChart(document.getElementById("donut"), [
+    { value: 33, color: "#c9a227" },
+    { value: 15, color: "#4f46e5" },
+    { value: 9, color: "#7dd3b0" },
+    { value: 8, color: "#f0a028" },
+    { value: 9, color: "#c9c4b8" },
+    { value: 26, color: "#0e9f6a" },
+  ], { size: 118, stroke: 16, gap: 2 });
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers\Filament;
+
+use App\Filament\Seller\Pages\Dashboard;
+use App\Filament\Seller\Pages\Tenancy\EditSellerProfile;
+use App\Http\Middleware\ApplyTenantScopes;
+use App\Http\Middleware\EnforceImpersonationTtl;
+use App\Http\Middleware\EnsureSellerIsActive;
+use App\Models\Seller;
+use App\Services\Analytics\DashboardMetricsService;
+use Filament\Enums\ThemeMode;
+use Filament\Facades\Filament;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+final class SellerPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->id('seller')
+            ->path('seller')
+            ->login()
+            ->sidebarWidth('236px')
+            ->sidebarCollapsibleOnDesktop()
+            ->collapsedSidebarWidth('58px')
+            ->breadcrumbs(false)
+            ->tenant(Seller::class, slugAttribute: 'public_id', ownershipRelationship: 'seller')
+            ->tenantProfile(EditSellerProfile::class)
+            ->tenantMiddleware([
+                ApplyTenantScopes::class,
+                EnsureSellerIsActive::class,
+                EnforceImpersonationTtl::class,
+            ], isPersistent: true)
+            ->colors([
+                'primary' => Color::Indigo,
+                'success' => Color::Emerald,
+                'warning' => Color::Amber,
+                'danger' => Color::Rose,
+                'info' => Color::Sky,
+            ])
+            ->font('Inter')
+            ->brandName('полка.')
+            ->viteTheme('resources/css/filament/seller/theme.css')
+            ->darkMode()
+            ->defaultThemeMode(ThemeMode::Light)
+            ->maxContentWidth(Width::Full)
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
+            ->renderHook(PanelsRenderHook::SIDEBAR_START, fn (): View => view('filament.sidebar.brand'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): View => view('filament.sidebar.promo'))
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): View => view('filament.topbar.breadcrumbs'))
+            ->renderHook(PanelsRenderHook::FOOTER, fn (): View => view('filament.footer'))
+            ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, function (): View {
+                $seller = Filament::getTenant();
+                $periodEnd = $seller instanceof Seller
+                    ? app(DashboardMetricsService::class)->latestDate($seller)
+                    : null;
+
+                return view('filament.topbar.controls', ['periodEnd' => $periodEnd]);
+            })
+            ->discoverResources(in: app_path('Filament/Seller/Resources'), for: 'App\\Filament\\Seller\\Resources')
+            ->discoverPages(in: app_path('Filament/Seller/Pages'), for: 'App\\Filament\\Seller\\Pages')
+            ->pages([
+                Dashboard::class,
+            ])
+            ->discoverWidgets(in: app_path('Filament/Seller/Widgets'), for: 'App\\Filament\\Seller\\Widgets')
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+}

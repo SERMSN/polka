@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\DemoController;
+use App\Http\Controllers\Webhooks\OzonWebhookController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\RegisterSellerController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', LandingController::class)->name('landing');
+Route::get('/demo', DemoController::class)->middleware('throttle:10,1')->name('demo');
+Route::get('/register', [RegisterSellerController::class, 'create'])->name('register');
+Route::post('/register', [RegisterSellerController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
+Route::view('/privacy', 'legal.privacy')->name('privacy');
+Route::view('/terms', 'legal.terms')->name('terms');
+
+Route::post('/webhooks/ozon', OzonWebhookController::class)
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->middleware('throttle:120,1')
+    ->name('webhooks.ozon');
