@@ -10,6 +10,7 @@ use App\Services\Marketplace\ReconcileMarketplaceAccount;
 use App\Services\Marketplace\SyncMarketplaceAccount;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -30,15 +31,13 @@ final class MarketplaceAccountsTable
                 TextColumn::make('marketplace.name')
                     ->label('Маркетплейс')
                     ->badge()
-                    ->color(fn (MarketplaceAccount $record): string => $record->marketplace?->code === 'ozon' ? 'info' : 'danger'),
+                    ->color(fn (MarketplaceAccount $record): string => $record->marketplace?->code === 'ozon' ? 'info' : 'danger')
+                    ->visibleFrom('sm'),
                 TextColumn::make('environment')
                     ->label('Среда')
                     ->badge()
-                    ->color(fn (string $state): string => $state === 'fake' ? 'warning' : 'success'),
-                TextColumn::make('status')
-                    ->label('Статус')
-                    ->badge()
-                    ->color(fn (string $state): string => $state === 'connected' ? 'success' : 'warning'),
+                    ->color(fn (string $state): string => $state === 'fake' ? 'warning' : 'success')
+                    ->visibleFrom('lg'),
                 TextColumn::make('sync_status')
                     ->label('Синхронизация')
                     ->badge()
@@ -54,133 +53,152 @@ final class MarketplaceAccountsTable
                         'running' => 'info',
                         default => 'gray',
                     }),
+                TextColumn::make('status')
+                    ->label('Статус')
+                    ->badge()
+                    ->color(fn (string $state): string => $state === 'connected' ? 'success' : 'warning')
+                    ->visibleFrom('xl'),
                 TextColumn::make('last_sync_at')
                     ->label('Последний sync')
                     ->dateTime('d.m.Y H:i')
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->visibleFrom('xl'),
                 TextColumn::make('last_success_at')
                     ->label('Успешный sync')
                     ->dateTime('d.m.Y H:i')
                     ->placeholder('—')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('last_error')
                     ->label('Ошибка')
                     ->limit(60)
                     ->color('danger')
                     ->placeholder('—')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id')
             ->paginated(false)
             ->actions([
-                Action::make('webhookEvents')
-                    ->label('Webhooks')
-                    ->icon('heroicon-o-bolt')
-                    ->modalHeading('Webhook-события')
-                    ->modalSubmitAction(false)
-                    ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.webhook-events', [
-                        'events' => $record->webhookEvents()->latest()->limit(10)->get(),
-                    ])),
-                Action::make('reconciliations')
-                    ->label('Сверки')
-                    ->icon('heroicon-o-scale')
-                    ->modalHeading('История сверок')
-                    ->modalSubmitAction(false)
-                    ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.reconciliations', [
-                        'reconciliations' => $record->reconciliations()->latest()->limit(10)->get(),
-                    ])),
-                Action::make('reconcile')
-                    ->label('Сверить')
-                    ->icon('heroicon-o-scale')
-                    ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon')
-                    ->action(function (MarketplaceAccount $record, ReconcileMarketplaceAccount $reconcile): void {
-                        try {
-                            $to = CarbonImmutable::now();
-                            $result = $reconcile->run($record, $to->subDays(90), $to);
+                ActionGroup::make([
 
-                            Notification::make()
-                                ->title($result->status === 'success' ? 'Сверка прошла' : 'Есть расхождения')
-                                ->body(sprintf(
-                                    'Товары %d/%d · Заказы %d/%d · Финансы %d/%d',
-                                    $result->stats['products']['actual'] ?? 0,
-                                    $result->stats['products']['expected'] ?? 0,
-                                    $result->stats['orders']['actual'] ?? 0,
-                                    $result->stats['orders']['expected'] ?? 0,
-                                    $result->stats['finance']['actual'] ?? 0,
-                                    $result->stats['finance']['expected'] ?? 0,
-                                ))
-                                ->{$result->status === 'success' ? 'success' : 'warning'}()
-                                ->send();
-                        } catch (Throwable $exception) {
-                            Notification::make()
-                                ->title('Сверка не выполнена')
-                                ->body($exception->getMessage())
-                                ->danger()
-                                ->send();
-                        }
-                    }),
-                Action::make('history')
-                    ->label('История')
-                    ->icon('heroicon-o-clock')
-                    ->modalHeading('История синхронизаций')
-                    ->modalSubmitAction(false)
-                    ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.sync-history', [
-                        'runs' => $record->syncRuns()->latest()->limit(10)->get(),
-                    ])),
-                Action::make('testConnection')
-                    ->label('Проверить')
-                    ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon' && $record->environment === 'fake')
-                    ->icon('heroicon-o-signal')
-                    ->action(function (MarketplaceAccount $record, MarketplaceClientFactory $clients): void {
-                        try {
-                            $result = $clients->for($record)->testConnection($record);
+                    Action::make('testConnection')
+                        ->label('Проверить')
+                        ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon' && $record->environment === 'fake')
+                        ->icon('heroicon-o-signal')
+                        ->action(function (MarketplaceAccount $record, MarketplaceClientFactory $clients): void {
+                            try {
+                                $result = $clients->for($record)->testConnection($record);
 
-                            $record->forceFill([
-                                'last_checked_at' => now(),
-                                'last_error' => $result->ok ? null : $result->message,
-                            ])->save();
+                                $record->forceFill([
+                                    'last_checked_at' => now(),
+                                    'last_error' => $result->ok ? null : $result->message,
+                                ])->save();
 
-                            Notification::make()
-                                ->title($result->ok ? 'Подключение работает' : 'Ошибка подключения')
-                                ->body($result->message)
-                                ->{$result->ok ? 'success' : 'danger'}()
-                                ->send();
-                        } catch (Throwable $exception) {
-                            $record->forceFill(['last_checked_at' => now(), 'last_error' => $exception->getMessage()])->save();
+                                Notification::make()
+                                    ->title($result->ok ? 'Подключение работает' : 'Ошибка подключения')
+                                    ->body($result->message)
+                                    ->{$result->ok ? 'success' : 'danger'}()
+                                    ->send();
+                            } catch (Throwable $exception) {
+                                $record->forceFill(['last_checked_at' => now(), 'last_error' => $exception->getMessage()])->save();
 
-                            Notification::make()
-                                ->title('Ошибка подключения')
-                                ->body($exception->getMessage())
-                                ->danger()
-                                ->send();
-                        }
-                    }),
-                Action::make('sync')
-                    ->label('Синхронизировать')
-                    ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon' && $record->environment === 'fake')
-                    ->icon('heroicon-o-arrow-path')
-                    ->action(function (MarketplaceAccount $record, SyncMarketplaceAccount $sync): void {
-                        try {
-                            $run = $sync->run($record);
+                                Notification::make()
+                                    ->title('Ошибка подключения')
+                                    ->body($exception->getMessage())
+                                    ->danger()
+                                    ->send();
+                            }
+                        }),
 
-                            Notification::make()
-                                ->title('Синхронизация завершена')
-                                ->body(sprintf(
-                                    'Товары: %d · Заказы: %d · Финансы: %d',
-                                    $run->stats['products'] ?? 0,
-                                    $run->stats['orders'] ?? 0,
-                                    $run->stats['finance'] ?? 0,
-                                ))
-                                ->success()
-                                ->send();
-                        } catch (Throwable $exception) {
-                            Notification::make()
-                                ->title('Синхронизация не выполнена')
-                                ->body($exception->getMessage())
-                                ->danger()
-                                ->send();
-                        }
-                    }),
+                    Action::make('sync')
+                        ->label('Синхронизировать')
+                        ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon' && $record->environment === 'fake')
+                        ->icon('heroicon-o-arrow-path')
+                        ->action(function (MarketplaceAccount $record, SyncMarketplaceAccount $sync): void {
+                            try {
+                                $run = $sync->run($record);
+
+                                Notification::make()
+                                    ->title('Синхронизация завершена')
+                                    ->body(sprintf(
+                                        'Товары: %d · Заказы: %d · Финансы: %d',
+                                        $run->stats['products'] ?? 0,
+                                        $run->stats['orders'] ?? 0,
+                                        $run->stats['finance'] ?? 0,
+                                    ))
+                                    ->success()
+                                    ->send();
+                            } catch (Throwable $exception) {
+                                Notification::make()
+                                    ->title('Синхронизация не выполнена')
+                                    ->body($exception->getMessage())
+                                    ->danger()
+                                    ->send();
+                            }
+                        }),
+
+                    Action::make('reconcile')
+                        ->label('Сверить')
+                        ->icon('heroicon-o-scale')
+                        ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon')
+                        ->action(function (MarketplaceAccount $record, ReconcileMarketplaceAccount $reconcile): void {
+                            try {
+                                $to = CarbonImmutable::now();
+                                $result = $reconcile->run($record, $to->subDays(90), $to);
+
+                                Notification::make()
+                                    ->title($result->status === 'success' ? 'Сверка прошла' : 'Есть расхождения')
+                                    ->body(sprintf(
+                                        'Товары %d/%d · Заказы %d/%d · Финансы %d/%d',
+                                        $result->stats['products']['actual'] ?? 0,
+                                        $result->stats['products']['expected'] ?? 0,
+                                        $result->stats['orders']['actual'] ?? 0,
+                                        $result->stats['orders']['expected'] ?? 0,
+                                        $result->stats['finance']['actual'] ?? 0,
+                                        $result->stats['finance']['expected'] ?? 0,
+                                    ))
+                                    ->{$result->status === 'success' ? 'success' : 'warning'}()
+                                    ->send();
+                            } catch (Throwable $exception) {
+                                Notification::make()
+                                    ->title('Сверка не выполнена')
+                                    ->body($exception->getMessage())
+                                    ->danger()
+                                    ->send();
+                            }
+                        }),
+
+                    Action::make('reconciliations')
+                        ->label('Сверки')
+                        ->icon('heroicon-o-clipboard-document-list')
+                        ->modalHeading('История сверок')
+                        ->modalSubmitAction(false)
+                        ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.reconciliations', [
+                            'reconciliations' => $record->reconciliations()->latest()->limit(10)->get(),
+                        ])),
+
+                    Action::make('history')
+                        ->label('История')
+                        ->icon('heroicon-o-clock')
+                        ->modalHeading('История синхронизаций')
+                        ->modalSubmitAction(false)
+                        ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.sync-history', [
+                            'runs' => $record->syncRuns()->latest()->limit(10)->get(),
+                        ])),
+
+                    Action::make('webhookEvents')
+                        ->label('Webhooks')
+                        ->icon('heroicon-o-bolt')
+                        ->modalHeading('Webhook-события')
+                        ->modalSubmitAction(false)
+                        ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.webhook-events', [
+                            'events' => $record->webhookEvents()->latest()->limit(10)->get(),
+                        ])),
+                ])
+                    ->icon('heroicon-m-ellipsis-horizontal')
+                    ->color('gray')
+                    ->iconButton()
+                    ->dropdownPlacement('bottom-end')
+                    ->tooltip('Действия с кабинетом'),
             ])
             ->toolbarActions([]);
     }
