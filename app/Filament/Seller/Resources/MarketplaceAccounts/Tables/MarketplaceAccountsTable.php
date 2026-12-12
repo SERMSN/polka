@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Seller\Resources\MarketplaceAccounts\Tables;
 
+use App\Filament\Seller\Resources\Reconciliations\MarketplaceReconciliationResource;
+use App\Filament\Seller\Resources\SyncRuns\SyncRunResource;
 use App\Jobs\ProcessMarketplaceWebhookEventJob;
 use App\Models\MarketplaceAccount;
 use App\Services\Marketplace\MarketplaceClientFactory;
@@ -83,7 +85,7 @@ final class MarketplaceAccountsTable
 
                     Action::make('testConnection')
                         ->label('Проверить')
-                        ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon' && $record->environment === 'fake')
+                        ->visible(fn (MarketplaceAccount $record): bool => in_array($record->marketplace?->code, ['ozon', 'wildberries'], true) && $record->environment === 'fake')
                         ->icon('heroicon-o-signal')
                         ->action(function (MarketplaceAccount $record, MarketplaceClientFactory $clients): void {
                             try {
@@ -112,7 +114,7 @@ final class MarketplaceAccountsTable
 
                     Action::make('sync')
                         ->label('Синхронизировать')
-                        ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon' && $record->environment === 'fake')
+                        ->visible(fn (MarketplaceAccount $record): bool => in_array($record->marketplace?->code, ['ozon', 'wildberries'], true) && $record->environment === 'fake')
                         ->icon('heroicon-o-arrow-path')
                         ->action(function (MarketplaceAccount $record, SyncMarketplaceAccount $sync): void {
                             try {
@@ -140,7 +142,7 @@ final class MarketplaceAccountsTable
                     Action::make('reconcile')
                         ->label('Сверить')
                         ->icon('heroicon-o-scale')
-                        ->visible(fn (MarketplaceAccount $record): bool => $record->marketplace?->code === 'ozon')
+                        ->visible(fn (MarketplaceAccount $record): bool => in_array($record->marketplace?->code, ['ozon', 'wildberries'], true))
                         ->action(function (MarketplaceAccount $record, ReconcileMarketplaceAccount $reconcile): void {
                             try {
                                 $to = CarbonImmutable::now();
@@ -171,19 +173,15 @@ final class MarketplaceAccountsTable
                     Action::make('reconciliations')
                         ->label('Сверки')
                         ->icon('heroicon-o-clipboard-document-list')
-                        ->modalHeading('История сверок')
-                        ->modalSubmitAction(false)
-                        ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.reconciliations', [
-                            'reconciliations' => $record->reconciliations()->latest()->limit(10)->get(),
+                        ->url(fn (MarketplaceAccount $record): string => MarketplaceReconciliationResource::getUrl('index', [
+                            'account' => $record->id,
                         ])),
 
                     Action::make('history')
                         ->label('История')
                         ->icon('heroicon-o-clock')
-                        ->modalHeading('История синхронизаций')
-                        ->modalSubmitAction(false)
-                        ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.sync-history', [
-                            'runs' => $record->syncRuns()->latest()->limit(10)->get(),
+                        ->url(fn (MarketplaceAccount $record): string => SyncRunResource::getUrl('index', [
+                            'account' => $record->id,
                         ])),
 
                     Action::make('retryWebhookEvents')

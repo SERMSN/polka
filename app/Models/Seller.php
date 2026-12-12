@@ -114,6 +114,16 @@ final class Seller extends Model implements HasCurrentTenantLabel
         return $this->hasMany(Order::class);
     }
 
+    public function syncRuns(): HasMany
+    {
+        return $this->hasMany(SyncRun::class);
+    }
+
+    public function reconciliations(): HasMany
+    {
+        return $this->hasMany(MarketplaceReconciliation::class);
+    }
+
     public function dailySellerMetrics(): HasMany
     {
         return $this->hasMany(DailySellerMetric::class);

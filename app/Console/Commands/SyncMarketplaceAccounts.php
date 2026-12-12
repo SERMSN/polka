@@ -20,7 +20,7 @@ final class SyncMarketplaceAccounts extends Command
         $accounts = MarketplaceAccount::withoutGlobalScopes()
             ->where('status', 'connected')
             ->where('environment', 'fake')
-            ->whereHas('marketplace', fn ($query) => $query->where('code', 'ozon'))
+            ->whereHas('marketplace', fn ($query) => $query->whereIn('code', ['ozon', 'wildberries']))
             ->when($this->option('account'), fn ($query, $id) => $query->whereKey($id))
             ->get();
 

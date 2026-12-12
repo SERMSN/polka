@@ -53,6 +53,16 @@ final class PolkaIcons
         return self::svg('<path d="M4 6h16M4 12h16M4 18h10"/>');
     }
 
+    public static function sync(): HtmlString
+    {
+        return self::svg('<path d="M21 12a9 9 0 01-9 9 9 9 0 01-7.4-3.9"/><path d="M3 12a9 9 0 019-9 9 9 0 017.4 3.9"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/>');
+    }
+
+    public static function reconcile(): HtmlString
+    {
+        return self::svg('<path d="M12 3v18"/><path d="M5 7h14"/><path d="M7 7l-4 7a4 4 0 008 0L7 7z"/><path d="M17 7l-4 7a4 4 0 008 0L17 7z"/>');
+    }
+
     public static function settings(): HtmlString
     {
         return self::svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06A1.7 1.7 0 0015 19.4a1.7 1.7 0 00-1 .6 1.7 1.7 0 00-.4 1.1V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.88.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-.6-1 1.7 1.7 0 00-1.1-.4H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.34-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6a1.7 1.7 0 001-.6 1.7 1.7 0 00.4-1.1V3a2 2 0 114 0v.1a1.7 1.7 0 001.1 1.5 1.7 1.7 0 001.88-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9c.1.4.3.8.6 1 .3.3.7.4 1.1.4H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1.1z"/>');
