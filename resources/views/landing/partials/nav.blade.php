@@ -23,6 +23,7 @@
                 <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>
             </svg>
         </button>
+        <a class="nav-login" href="{{ route('demo') }}">Демо</a>
         <a class="nav-login" href="{{ url('/seller/login') }}">Войти</a>
         <a class="nav-cta" href="{{ route('register') }}">Подключить магазин
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
