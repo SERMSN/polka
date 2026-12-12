@@ -42,7 +42,7 @@
         </div>
 
         <div class="mt-3 w-full">
-            <div class="flex h-1 w-full overflow-hidden rounded-full">
+            <div class="flex h-2.5 w-full overflow-hidden rounded-full">
                 @foreach ($summary['structure'] as $row)
                     <div
                         style="width: {{ max(0, (int) $row['amount']) / $positiveTotal * 100 }}%; background: {{ $row['color'] }}"
