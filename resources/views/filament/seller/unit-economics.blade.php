@@ -1,48 +1,51 @@
 @php
     use App\Support\Money\Money;
+
+    $positiveTotal = max(1, collect($summary['structure'])->sum(fn (array $row): int => max(0, (int) $row['amount'])));
 @endphp
 
 <x-filament-panels::page>
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-            <div class="text-xs text-gray-500 dark:text-gray-400">Выручка · {{ $marketplaceLabel }}</div>
-            <div class="mt-1 text-2xl font-semibold text-gray-950 dark:text-white">{{ Money::formatCompact($summary['revenue']) }}</div>
+    <div class="ue-kpis">
+        <div class="ue-kpi">
+            <div class="ue-kpi-label">Выручка · {{ $marketplaceLabel }}</div>
+            <div class="ue-kpi-value">{{ Money::formatCompact($summary['revenue']) }}</div>
+            <div class="ue-kpi-hint">за {{ $periodLabel }}</div>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-            <div class="text-xs text-gray-500 dark:text-gray-400">Расходы</div>
-            <div class="mt-1 text-2xl font-semibold text-gray-950 dark:text-white">{{ Money::formatCompact($summary['expenses']) }}</div>
+        <div class="ue-kpi">
+            <div class="ue-kpi-label">Расходы</div>
+            <div class="ue-kpi-value">{{ Money::formatCompact($summary['expenses']) }}</div>
+            <div class="ue-kpi-hint">себестоимость, комиссии, реклама</div>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-            <div class="text-xs text-gray-500 dark:text-gray-400">Чистая прибыль</div>
-            <div class="mt-1 text-2xl font-semibold {{ $summary['profit'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400' }}">
-                {{ Money::formatCompact($summary['profit']) }}
-            </div>
+        <div @class(['ue-kpi', 'ue-kpi--accent'])>
+            <div class="ue-kpi-label">Чистая прибыль</div>
+            <div @class(['ue-kpi-value', 'is-negative' => $summary['profit'] < 0])>{{ Money::formatCompact($summary['profit']) }}</div>
+            <div class="ue-kpi-hint">{{ number_format((float) $summary['margin'], 1, ',', ' ') }}% маржи</div>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-            <div class="text-xs text-gray-500 dark:text-gray-400">Маржа</div>
-            <div class="mt-1 text-2xl font-semibold text-gray-950 dark:text-white">{{ number_format((float) $summary['margin'], 1, ',', ' ') }}%</div>
+        <div class="ue-kpi">
+            <div class="ue-kpi-label">Маржа</div>
+            <div class="ue-kpi-value">{{ number_format((float) $summary['margin'], 1, ',', ' ') }}%</div>
+            <div class="ue-kpi-hint">от выручки</div>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-            <div class="text-xs text-gray-500 dark:text-gray-400">ДРР</div>
-            <div class="mt-1 text-2xl font-semibold {{ $summary['drr'] > 25 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400' }}">
+        <div class="ue-kpi">
+            <div class="ue-kpi-label">ДРР</div>
+            <div @class(['ue-kpi-value', 'is-warning' => $summary['drr'] > 25, 'is-good' => $summary['drr'] <= 25])>
                 {{ number_format((float) $summary['drr'], 1, ',', ' ') }}%
             </div>
+            <div class="ue-kpi-hint">реклама / выручка</div>
         </div>
     </div>
 
+    <div class="ue-grid">
+        <div class="ue-card">
+            <div class="ue-card-head">
+                <div>
+                    <div class="ue-card-title">Из чего состоит цена</div>
+                    <div class="ue-card-sub">{{ $periodLabel }} · {{ $summary['products'] }} товаров · {{ number_format((int) $summary['units'], 0, ',', ' ') }} продаж</div>
+                </div>
+                <div class="ue-card-sum">{{ Money::format((int) $summary['revenue']) }}</div>
+            </div>
 
-    @php
-        $positiveTotal = max(1, collect($summary['structure'])->sum(fn (array $row): int => max(0, (int) $row['amount'])));
-    @endphp
-
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-white/10 dark:bg-gray-900">
-        <div class="flex items-baseline justify-between">
-            <div class="text-sm font-semibold text-gray-950 dark:text-white">Из чего состоит цена <span class="font-normal text-gray-400">· {{ $periodLabel }}</span></div>
-            <div class="text-sm font-semibold text-gray-950 dark:text-white">{{ Money::format((int) $summary['revenue']) }}</div>
-        </div>
-
-        <div class="mt-3 w-full">
-            <div class="flex h-2.5 w-full overflow-hidden rounded-full">
+            <div class="ue-bar">
                 @foreach ($summary['structure'] as $row)
                     <div
                         style="width: {{ max(0, (int) $row['amount']) / $positiveTotal * 100 }}%; background: {{ $row['color'] }}"
@@ -50,40 +53,49 @@
                     ></div>
                 @endforeach
             </div>
+
+            <div class="ue-legend">
+                @foreach ($summary['structure'] as $row)
+                    <div class="ue-legend-row">
+                        <span class="nm"><i style="background: {{ $row['color'] }}"></i>{{ $row['label'] }}</span>
+                        <span class="pc">{{ number_format((float) $row['percent'], 0, ',', ' ') }}%</span>
+                        <span @class(['vl', 'is-negative' => $row['amount'] < 0])>{{ Money::format((int) $row['amount']) }}</span>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="ue-foot">
+                <span>Прибыль за период</span>
+                <b @class(['is-negative' => $summary['profit'] < 0])>{{ Money::format((int) $summary['profit']) }}</b>
+            </div>
         </div>
 
-        <div class="mt-4 grid gap-x-10 gap-y-2 sm:grid-cols-2">
-            @foreach (array_chunk($summary['structure'], (int) ceil(count($summary['structure']) / 2)) as $column)
-                <div class="space-y-2">
-                    @foreach ($column as $row)
-                        <div class="flex items-center justify-between gap-3 text-sm">
-                            <span class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
-                                <i class="h-2.5 w-2.5 rounded-[3px]" style="background: {{ $row['color'] }}"></i>
-                                {{ $row['label'] }}
-                            </span>
-                            <span class="flex items-center gap-4 tabular-nums">
-                                <span class="w-8 text-right text-gray-400">{{ number_format((float) $row['percent'], 0, ',', ' ') }}%</span>
-                                <span class="w-24 text-right font-medium {{ $row['amount'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-950 dark:text-white' }}">
-                                    {{ Money::format((int) $row['amount']) }}
-                                </span>
-                            </span>
-                        </div>
-                    @endforeach
+        <aside class="ue-card ue-potential">
+            <div class="ue-card-head">
+                <div>
+                    <div class="ue-card-title">Потенциал</div>
+                    <div class="ue-card-sub">сколько можно добавить к прибыли</div>
                 </div>
-            @endforeach
-        </div>
+            </div>
 
-        <div class="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-sm dark:border-white/10">
-            <span class="text-gray-500 dark:text-gray-400">Прибыль за период</span>
-            <span class="text-base font-semibold {{ $summary['profit'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400' }}">
-                {{ Money::format((int) $summary['profit']) }}
-            </span>
-        </div>
+            @forelse ($potential as $row)
+                <div class="ue-potential-row">
+                    <div>
+                        <div class="ue-potential-label">{{ $row['label'] }}</div>
+                        <div class="ue-potential-hint">{{ $row['hint'] }}</div>
+                    </div>
+                    <div class="ue-potential-delta">+{{ Money::format((int) $row['delta'], false) }}</div>
+                </div>
+            @empty
+                <div class="ue-potential-empty">Всё уже хорошо: заметных точек роста по текущей структуре нет.</div>
+            @endforelse
+
+            <div class="ue-potential-foot">Оценка по текущей структуре расходов</div>
+        </aside>
     </div>
 
-    <p class="text-xs text-gray-500 dark:text-gray-400">
-        {{ $periodLabel }} · {{ $summary['products'] }} товаров · продаж {{ number_format((int) $summary['units'], 0, ',', ' ') }} шт.
-        Период и канал переключаются в шапке.
+    <p class="ue-note">
+        Период и канал переключаются в шапке. Нажмите «Расчёт», чтобы разобрать товар по статьям.
     </p>
 
     {{ $this->table }}

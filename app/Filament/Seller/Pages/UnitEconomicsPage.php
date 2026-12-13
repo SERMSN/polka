@@ -6,6 +6,7 @@ namespace App\Filament\Seller\Pages;
 
 use App\Models\Product;
 use App\Support\Ui\MarketplaceDot;
+use App\Support\Ui\ProductThumb;
 use App\Services\Analytics\UnitEconomics;
 use App\Support\Filters\PeriodFilter;
 use App\Support\Money\Money;
@@ -47,6 +48,11 @@ final class UnitEconomicsPage extends Page implements HasTable
         return $table
             ->query($this->productsQuery())
             ->columns([
+                TextColumn::make('thumb')
+                    ->label('')
+                    ->html()
+                    ->getStateUsing(fn (Product $product) => ProductThumb::html($product))
+                    ->width('52px'),
                 TextColumn::make('name')
                     ->label('Товар')
                     ->searchable()
@@ -96,6 +102,7 @@ final class UnitEconomicsPage extends Page implements HasTable
                     ->modalHeading('Юнит-экономика товара')
                     ->modalWidth(Width::SevenExtraLarge)
                     ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Закрыть')
                     ->modalContent(fn (Product $product) => view('filament.seller.unit-economics-details', [
                         'product' => $product,
                         'monthly' => $this->monthly($product),
@@ -173,13 +180,39 @@ final class UnitEconomicsPage extends Page implements HasTable
     {
         $products = $this->productsQuery()->get();
 
+        $summary = app(UnitEconomics::class)->summary(
+            $products,
+            $this->filter()->days(),
+            $this->filter()->from,
+            $this->filter()->to,
+        );
+
+        $parts = $summary['parts'];
+        $revenue = (int) $summary['revenue'];
+
+        $potential = [
+            [
+                'label' => 'ДРР до 10%',
+                'delta' => max(0, (int) $parts['Реклама'] - (int) round($revenue * 0.10)),
+                'hint' => 'снизить рекламу без падения продаж',
+            ],
+            [
+                'label' => 'Цена +5%',
+                'delta' => (int) round(0.05 * ($revenue - (int) $parts['Комиссия'] - (int) $parts['Налог'])),
+                'hint' => 'если спрос не просядет',
+            ],
+            [
+                'label' => 'Себестоимость −5%',
+                'delta' => (int) round((int) $parts['Себестоимость'] * 0.05),
+                'hint' => 'переговоры с поставщиком',
+            ],
+        ];
+
+        $potential = array_values(array_filter($potential, static fn (array $row): bool => $row['delta'] > 0));
+
         return [
-            'summary' => app(UnitEconomics::class)->summary(
-                $products,
-                $this->filter()->days(),
-                $this->filter()->from,
-                $this->filter()->to,
-            ),
+            'summary' => $summary,
+            'potential' => $potential,
             'periodLabel' => $this->periodLabel(),
             'marketplaceLabel' => $this->marketplaceLabel(),
             'period' => $this->period(),
