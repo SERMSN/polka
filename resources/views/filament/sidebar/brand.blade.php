@@ -19,3 +19,42 @@
         }
     })();
 </script>
+
+<script>
+    (() => {
+        let timer = null;
+
+        const sync = () => {
+            const sidebar = document.querySelector('.fi-sidebar');
+
+            if (!sidebar) {
+                return;
+            }
+
+            if (sidebar.classList.contains('fi-sidebar-open')) {
+                clearTimeout(timer);
+                document.body.classList.remove('pdash-nav-collapsed');
+                return;
+            }
+
+            clearTimeout(timer);
+            timer = setTimeout(() => document.body.classList.add('pdash-nav-collapsed'), 300);
+        };
+
+        const watch = () => {
+            const sidebar = document.querySelector('.fi-sidebar');
+
+            if (!sidebar || sidebar.dataset.pdashWatched === '1') {
+                return;
+            }
+
+            sidebar.dataset.pdashWatched = '1';
+            new MutationObserver(sync).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+            sync();
+        };
+
+        document.addEventListener('alpine:initialized', watch);
+        document.addEventListener('livewire:navigated', watch);
+        watch();
+    })();
+</script>
