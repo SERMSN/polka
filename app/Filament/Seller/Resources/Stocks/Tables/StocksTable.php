@@ -17,7 +17,7 @@ final class StocksTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['product.marketplace', 'warehouse']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['product.marketplace', 'product.account', 'warehouse']))
             ->columns([
                 TextColumn::make('product.name')
                     ->label('Товар')
@@ -27,6 +27,13 @@ final class StocksTable
                         ($record->product?->marketplace?->name ?? '—').' · '.($record->product?->external_sku ?? '—'),
                     ))
                     ->wrap(),
+                TextColumn::make('product.account.name')
+                    ->label('Магазин')
+                    ->placeholder('—')
+                    ->description(fn (Stock $record) => MarketplaceDot::html(
+                        $record->product?->marketplace?->code,
+                        (string) ($record->product?->marketplace?->name ?? ''),
+                    )),
                 TextColumn::make('warehouse.name')
                     ->label('Склад')
                     ->toggleable(),

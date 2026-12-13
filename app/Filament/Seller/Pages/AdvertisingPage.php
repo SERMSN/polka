@@ -152,7 +152,28 @@ final class AdvertisingPage extends Page implements HasTable
         $spend = (int) AdCampaignStat::query()->whereBetween('date', $range)->sum('spend');
         $revenue = (int) AdCampaignStat::query()->whereBetween('date', $range)->sum('revenue');
 
+        $topCampaigns = AdCampaign::query()
+            ->with('account')
+            ->withSum(['stats as spend_period' => fn ($query) => $query->whereBetween('date', $range)], 'spend')
+            ->withSum(['stats as revenue_period' => fn ($query) => $query->whereBetween('date', $range)], 'revenue')
+            ->orderByDesc('spend_period')
+            ->limit(3)
+            ->get()
+            ->map(function (AdCampaign $campaign): array {
+                $campaignSpend = (int) $campaign->spend_period;
+                $campaignRevenue = (int) $campaign->revenue_period;
+
+                return [
+                    'name' => (string) $campaign->name,
+                    'account' => (string) ($campaign->account?->name ?? ''),
+                    'spend' => $campaignSpend,
+                    'drr' => $campaignRevenue > 0 ? round($campaignSpend / $campaignRevenue * 100, 1) : 0.0,
+                ];
+            })
+            ->all();
+
         return [
+            'topCampaigns' => $topCampaigns,
             'totalSpend' => $spend,
             'totalRevenue' => $revenue,
             'totalDrr' => $revenue > 0 ? (int) round($spend / $revenue * 100) : 0,

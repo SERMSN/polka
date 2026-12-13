@@ -154,7 +154,24 @@ final class ReviewsPage extends Page implements HasTable
         $negative = (clone $query)->whereIn('rating', [1, 2])->count();
         $average = $total > 0 ? round((float) (clone $query)->avg('rating'), 1) : 0.0;
 
+        $ratingCounts = Review::query()
+            ->selectRaw('rating, COUNT(*) as aggregate')
+            ->groupBy('rating')
+            ->pluck('aggregate', 'rating')
+            ->all();
+
+        $distribution = [];
+
+        foreach ([5, 4, 3, 2, 1] as $rating) {
+            $count = (int) ($ratingCounts[$rating] ?? 0);
+            $distribution[$rating] = [
+                'count' => $count,
+                'percent' => $total > 0 ? round($count / $total * 100, 1) : 0.0,
+            ];
+        }
+
         return [
+            'ratingDistribution' => $distribution,
             'totalReviews' => $total,
             'unansweredReviews' => $unanswered,
             'negativeReviews' => $negative,

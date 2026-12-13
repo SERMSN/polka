@@ -18,5 +18,24 @@
         </div>
     </div>
 
+
+    @if (! empty($topCampaigns))
+        <div class="grid gap-4 md:grid-cols-3">
+            @foreach ($topCampaigns as $campaign)
+                @php($tone = $campaign['drr'] > 25 ? 'red' : ($campaign['drr'] > 15 ? 'amber' : 'green'))
+                <div class="adv-card">
+                    <div class="drr-ring drr-ring--{{ $tone }}" style="--drr: {{ min(100, max(2, (float) $campaign['drr'])) }};">
+                        <span>{{ number_format((float) $campaign['drr'], 1, ',', ' ') }}%</span>
+                    </div>
+                    <div class="adv-card-body">
+                        <div class="adv-card-title">{{ $campaign['name'] }}</div>
+                        <div class="adv-card-sub">{{ $campaign['account'] ?: 'Все каналы' }}</div>
+                        <div class="adv-card-spend">Расход · {{ \App\Support\Money\Money::format((int) $campaign['spend']) }}</div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     {{ $this->table }}
 </x-filament-panels::page>

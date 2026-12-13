@@ -18,5 +18,23 @@
         </div>
     </div>
 
+
+    <div class="rating-card">
+        <div class="rating-card-head">
+            <span>Распределение оценок</span>
+            <span class="rating-card-sub">{{ $totalReviews }} отзывов</span>
+        </div>
+        <div class="rating-bar" aria-hidden="true">
+            @foreach ($ratingDistribution as $rating => $row)
+                <span class="rating-seg rating-seg--{{ $rating }}" style="width: {{ max(0.5, $row['percent']) }}%" title="{{ $rating }}★ — {{ $row['count'] }}"></span>
+            @endforeach
+        </div>
+        <div class="rating-legend">
+            @foreach ($ratingDistribution as $rating => $row)
+                <span class="rating-leg"><b>{{ $rating }}★</b> {{ number_format($row['count'], 0, ',', ' ') }} <i>{{ number_format($row['percent'], 1, ',', ' ') }}%</i></span>
+            @endforeach
+        </div>
+    </div>
+
     {{ $this->table }}
 </x-filament-panels::page>
