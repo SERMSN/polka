@@ -1,8 +1,8 @@
 <div class="pdash-side-brand">
     <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
         <rect class="pdash-logo-mark" width="30" height="30" rx="9" fill="#14161a"/>
-        <path class="pdash-logo-stroke" d="M8 21.5V13.8a3.4 3.4 0 0 1 6.8 0V21.5M14.8 13.8a3.4 3.4 0 0 1 6.8 0V21.5" fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect class="pdash-logo-accent" x="7.4" y="24" width="15.2" height="2.3" rx="1.15" fill="#4f46e5"/>
+        <path class="pdash-logo-stroke" d="M7.9 21.4V14.1a3.7 3.7 0 0 1 7.4 0V21.4M15.3 14.1a3.7 3.7 0 0 1 7.4 0V21.4" fill="none" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect class="pdash-logo-accent" x="7.6" y="24" width="15.4" height="2.4" rx="1.2" fill="#4f46e5"/>
     </svg>
     <div class="name"><em>my</em>Polka<b>.</b></div>
 </div>

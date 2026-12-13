@@ -3,8 +3,8 @@
         <a class="brand" href="{{ route('landing') }}" aria-label="myPolka — на главную">
             <span class="brand-mark">
                 <svg viewBox="0 0 30 30" fill="none" aria-hidden="true">
-                    <path d="M8 21.5V13.8a3.4 3.4 0 0 1 6.8 0V21.5M14.8 13.8a3.4 3.4 0 0 1 6.8 0V21.5" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="7.4" y="24" width="15.2" height="2.3" rx="1.15" fill="var(--indigo)"/>
+                    <path d="M7.9 21.4V14.1a3.7 3.7 0 0 1 7.4 0V21.4M15.3 14.1a3.7 3.7 0 0 1 7.4 0V21.4" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="7.6" y="24" width="15.4" height="2.4" rx="1.2" fill="var(--indigo)"/>
                 </svg>
             </span>
             <span><span class="brand-my">my</span>Polka<span class="brand-dot">.</span></span>

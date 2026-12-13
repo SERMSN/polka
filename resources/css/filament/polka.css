@@ -3717,6 +3717,6 @@ body.pdash-nav-collapsed .fi-sidebar-item-btn {
     font-weight: 600;
 }
 
-.dark .pdash-logo-mark { fill: #4f46e5; }
+.dark .pdash-logo-mark { fill: #14161a; stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
 .dark .pdash-logo-stroke { stroke: #ffffff; }
-.dark .pdash-logo-accent { fill: #c7c4ff; }
+.dark .pdash-logo-accent { fill: #7c73ff; }
