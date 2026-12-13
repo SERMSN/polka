@@ -1,43 +1,74 @@
 @php
+    use Carbon\CarbonImmutable;
+
     $tenant = filament()->getTenant();
     $cards = [
-        ['type' => 'orders', 'title' => 'Заказы', 'count' => $ordersCount, 'hint' => 'Номер, статус, дата, сумма, комиссия'],
-        ['type' => 'products', 'title' => 'Товары', 'count' => $productsCount, 'hint' => 'SKU, название, цена, себестоимость'],
-        ['type' => 'finance', 'title' => 'Финансы', 'count' => $financeCount, 'hint' => 'Операции, даты и суммы'],
+        [
+            'type' => 'orders',
+            'title' => 'Заказы',
+            'count' => $ordersCount,
+            'hint' => 'Номер, статус, дата, сумма, комиссия',
+            'icon' => '<path d="M6 2h12a2 2 0 0 1 2 2v18l-4-2-4 2-4-2-4 2V4a2 2 0 0 1 2-2z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+        ],
+        [
+            'type' => 'products',
+            'title' => 'Товары',
+            'count' => $productsCount,
+            'hint' => 'SKU, название, цена, себестоимость',
+            'icon' => '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>',
+        ],
+        [
+            'type' => 'finance',
+            'title' => 'Финансы',
+            'count' => $financeCount,
+            'hint' => 'Операции, даты и суммы',
+            'icon' => '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',
+        ],
     ];
 @endphp
 
 <x-filament-panels::page>
-    <p class="text-xs text-gray-500 dark:text-gray-400">Период: <span class="font-medium text-gray-700 dark:text-gray-200">{{ $periodLabel }}</span> — меняется в шапке.</p>
+    <p class="report-period">Период: <b>{{ $periodLabel }}</b> — меняется в шапке.</p>
 
     <div class="grid gap-4 md:grid-cols-3">
         @foreach ($cards as $card)
-            <div class="flex flex-col justify-between rounded-xl border border-gray-200 bg-white p-5 dark:border-white/10 dark:bg-gray-900">
-                <div>
-                    <div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ $card['title'] }}</div>
-                    <div class="mt-1 text-2xl font-semibold text-gray-950 dark:text-white">{{ $card['count'] }}</div>
-                    <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ $card['hint'] }}</div>
+            @php($last = $lastExports[$card['type']] ?? null)
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{!! $card['icon'] !!}</svg>
+                    </div>
+                    <div>
+                        <div class="report-title">{{ $card['title'] }}</div>
+                        <div class="report-count">{{ number_format($card['count'], 0, ',', ' ') }}</div>
+                    </div>
                 </div>
 
-                <div class="mt-4 grid grid-cols-2 gap-2">
+                <div class="report-hint">{{ $card['hint'] }}</div>
+
+                <div class="report-last">
+                    @if ($last)
+                        Последняя выгрузка: {{ CarbonImmutable::parse($last)->format('d.m.Y H:i') }}
+                    @else
+                        Ещё не выгружали
+                    @endif
+                </div>
+
+                <div class="report-actions">
                     <a
                         href="{{ route('seller.reports.export', ['seller' => $tenant, 'type' => $card['type'], 'from' => $from, 'to' => $to, 'format' => 'csv']) }}"
-                        class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 dark:border-white/10 dark:text-gray-100 dark:hover:bg-white/5"
-                    >
-                        CSV
-                    </a>
+                        class="report-btn report-btn--ghost"
+                    >CSV</a>
                     <a
                         href="{{ route('seller.reports.export', ['seller' => $tenant, 'type' => $card['type'], 'from' => $from, 'to' => $to, 'format' => 'xlsx']) }}"
-                        class="inline-flex items-center justify-center rounded-lg bg-gray-950 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-950"
-                    >
-                        XLSX
-                    </a>
+                        class="report-btn report-btn--primary"
+                    >XLSX</a>
                 </div>
             </div>
         @endforeach
     </div>
 
-    <p class="text-xs text-gray-500 dark:text-gray-400">
+    <p class="report-note">
         CSV — с разделителем «;» и BOM, открывается в Excel без настройки кодировки. XLSX — готовый лист с шапкой.
     </p>
 </x-filament-panels::page>

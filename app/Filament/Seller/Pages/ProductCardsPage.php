@@ -10,6 +10,7 @@ use App\Models\Seller;
 use App\Services\Catalog\CardQuality;
 use App\Support\Navigation\PolkaIcons;
 use App\Support\Ui\MarketplaceDot;
+use App\Support\Ui\Ring;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -81,13 +82,11 @@ final class ProductCardsPage extends Page implements HasTable
                 TextColumn::make('rating')
                     ->label('Рейтинг карточки')
                     ->alignCenter()
-                    ->badge()
-                    ->getStateUsing(fn (Product $product): string => $this->quality($product)['rating'].'% · '.$this->quality($product)['statusLabel'])
-                    ->color(fn (Product $product): string => match ($this->quality($product)['status']) {
-                        'good' => 'success',
-                        'average' => 'warning',
-                        default => 'danger',
-                    }),
+                    ->html()
+                    ->getStateUsing(fn (Product $product) => Ring::html(
+                        $this->quality($product)['rating'],
+                        $this->quality($product)['status'],
+                    )),
                 TextColumn::make('hints')
                     ->label('Проблемы')
                     ->alignCenter()

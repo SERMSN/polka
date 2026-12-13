@@ -9,6 +9,7 @@ use App\Enums\SyncType;
 use App\Jobs\SyncMarketplaceAccountJob;
 use App\Models\MarketplaceAccount;
 use App\Models\SyncRun;
+use App\Support\Ui\Timeline;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
@@ -44,11 +45,20 @@ final class SyncRunsTable
                     ->dateTime('d.m.Y H:i:s')
                     ->sortable(),
                 TextColumn::make('duration')
-                    ->label('Длительность')
-                    ->alignEnd()
-                    ->getStateUsing(fn (SyncRun $run): string => $run->finished_at === null
-                        ? '—'
-                        : ($run->started_at?->diffInSeconds($run->finished_at).' с' ?? '—')),
+                    ->label('Ход')
+                    ->html()
+                    ->getStateUsing(fn (SyncRun $run) => Timeline::html(
+                        $run->started_at,
+                        $run->finished_at,
+                        match ($run->status) {
+                            SyncStatus::Failed => 'failed',
+                            SyncStatus::Running => 'running',
+                            default => 'success',
+                        },
+                        $run->finished_at !== null && $run->started_at !== null
+                            ? $run->started_at->diffInSeconds($run->finished_at).' с'
+                            : null,
+                    )),
                 TextColumn::make('stats_summary')
                     ->label('Сводка')
                     ->tooltip('Товары / Заказы / Финансы')

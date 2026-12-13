@@ -6,6 +6,7 @@ namespace App\Filament\Seller\Resources\Reconciliations\Tables;
 
 use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceReconciliation;
+use App\Support\Ui\Timeline;
 use App\Services\Marketplace\ReconcileMarketplaceAccount;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -72,11 +73,21 @@ final class ReconciliationsTable
                     ->color(fn (int $state): string => $state === 0 ? 'success' : 'warning')
                     ->getStateUsing(fn (MarketplaceReconciliation $record): int => self::discrepanciesCount($record)),
                 TextColumn::make('finished_at')
-                    ->label('Готово')
-                    ->dateTime('d.m.Y H:i:s')
-                    ->placeholder('—')
-                    ->sortable()
-                    ->visibleFrom('2xl'),
+                    ->label('Ход')
+                    ->html()
+                    ->getStateUsing(fn (MarketplaceReconciliation $record) => Timeline::html(
+                        $record->started_at,
+                        $record->finished_at,
+                        match ($record->status) {
+                            'failed' => 'failed',
+                            'partial' => 'partial',
+                            'running' => 'running',
+                            default => 'success',
+                        },
+                        $record->finished_at !== null && $record->started_at !== null
+                            ? $record->started_at->diffInSeconds($record->finished_at).' с'
+                            : null,
+                    )),
             ])
             ->defaultSort('id', 'desc')
             ->paginated([25, 50, 100])

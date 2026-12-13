@@ -2810,3 +2810,123 @@ button.pdash-tbtn {
 .rating-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--polka-muted); font-size: 11.5px; }
 .rating-leg b { color: var(--polka-ink2); font-weight: 650; }
 .rating-leg i { font-style: normal; color: var(--polka-faint); margin-left: 2px; }
+
+/* Кольцо рейтинга карточки */
+.rate-ring {
+    --ring: var(--polka-green);
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ring) calc(var(--p) * 1%), var(--polka-line-soft) 0);
+}
+
+.rate-ring::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--polka-card);
+}
+
+.rate-ring b {
+    position: relative;
+    z-index: 1;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--polka-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.rate-ring--average { --ring: var(--polka-amber); }
+.rate-ring--bad { --ring: var(--polka-red); }
+
+/* Таймлайн статусов */
+.tl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--polka-muted);
+    font-size: 10.5px;
+    white-space: nowrap;
+}
+
+.tl-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--polka-green); }
+.tl-dot--failed { background: var(--polka-red); }
+.tl-dot--running { background: var(--polka-amber); }
+.tl-dot--partial { background: var(--polka-amber); }
+.tl-line { width: 18px; height: 1px; background: var(--polka-line); }
+.tl-time { color: var(--polka-ink2); font-variant-numeric: tabular-nums; }
+.tl-meta { margin-left: 4px; color: var(--polka-faint); }
+
+/* Отчёты */
+.report-period {
+    margin: 0 0 4px;
+    color: var(--polka-muted);
+    font-size: 12px;
+}
+
+.report-period b { color: var(--polka-ink2); font-weight: 600; }
+
+.report-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--polka-line);
+    border-radius: var(--mk-radius);
+    background: var(--polka-card);
+    box-shadow: var(--polka-shadow-s);
+}
+
+.report-card-top { display: flex; align-items: center; gap: 12px; }
+
+.report-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--polka-indigo-soft);
+    color: var(--polka-indigo);
+    flex: none;
+}
+
+.report-icon svg { width: 19px; height: 19px; }
+.report-title { color: var(--polka-muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.report-count { margin-top: 2px; color: var(--polka-ink); font-size: 22px; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.report-hint { color: var(--polka-muted); font-size: 11.5px; line-height: 1.45; }
+.report-last { color: var(--polka-faint); font-size: 11px; }
+.report-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+
+.report-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.report-btn--ghost {
+    border: 1px solid var(--polka-line);
+    background: var(--polka-card);
+    color: var(--polka-ink2);
+}
+
+.report-btn--ghost:hover { background: var(--polka-paper); }
+
+.report-btn--primary {
+    background: var(--polka-ink);
+    color: #fff;
+}
+
+.report-btn--primary:hover { background: #000; }
+.dark .report-btn--primary { background: #fff; color: #14161a; }
+
+.report-note { margin: 0; color: var(--polka-faint); font-size: 11px; }

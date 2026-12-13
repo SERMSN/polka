@@ -13,6 +13,7 @@ use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Contracts\Support\Htmlable;
 
 final class ReportsPage extends Page
@@ -52,6 +53,11 @@ final class ReportsPage extends Page
             'ordersCount' => Order::query()->where('seller_id', $sellerId)->whereBetween('ordered_at', $range)->count(),
             'productsCount' => Product::query()->where('seller_id', $sellerId)->count(),
             'financeCount' => FinanceTransaction::query()->where('seller_id', $sellerId)->whereBetween('occurred_at', $range)->count(),
+            'lastExports' => collect(['orders', 'products', 'finance'])
+                ->mapWithKeys(fn (string $type): array => [
+                    $type => Cache::get('seller-report:last:'.$sellerId.':'.$type),
+                ])
+                ->all(),
         ];
     }
 }

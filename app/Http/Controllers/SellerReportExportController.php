@@ -11,6 +11,7 @@ use App\Models\Seller;
 use App\Support\Export\XlsxWriter;
 use App\Support\Filters\PeriodFilter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -50,6 +51,12 @@ final class SellerReportExportController extends Controller
         abort_unless(in_array($format, ['csv', 'xlsx'], true), 404);
 
         $baseName = sprintf('%s-%s', $type, now()->format('Y-m-d'));
+
+        Cache::put(
+            'seller-report:last:'.$seller->id.':'.$type,
+            now()->toIso8601String(),
+            now()->addDays(30),
+        );
 
         if ($format === 'xlsx') {
             $content = XlsxWriter::fromRows($header, $rows, self::SHEET_NAMES[$type]);
