@@ -3575,3 +3575,59 @@ body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
 /* Структура выручки: донат по центру, футер у нижнего края */
 .pdash-row3 .pdash-panel:last-child { display: flex; flex-direction: column; }
 .pdash-row3 .pdash-donut-wrap { flex: 1; }
+
+/* KPI обзора: иконка, значение, дельта и пояснение — без спарклайнов */
+.pdash-kpi {
+    display: flex !important;
+    flex-direction: column;
+    min-height: 126px;
+    padding: 15px 17px 14px !important;
+    overflow: visible !important;
+}
+
+.pdash-kpi-top { display: flex; align-items: center; gap: 8px; }
+
+.pdash-kpi-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--polka-paper);
+    color: var(--polka-ink2);
+}
+
+.pdash-kpi-icon svg { width: 15px; height: 15px; }
+.dark .pdash-kpi-icon { background: rgba(255, 255, 255, .06); color: var(--polka-ink2); }
+
+.pdash-kpi-label {
+    color: var(--polka-muted) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.pdash-kpi .pdash-delta { margin-left: auto; font-size: 10px; }
+
+.pdash-kpi-value {
+    margin-top: 11px;
+    color: var(--polka-ink);
+    font-size: 25px !important;
+    font-weight: 680;
+    letter-spacing: -.035em;
+    line-height: 1.1;
+}
+
+.pdash-kpi-value small { color: var(--polka-muted); font-size: 12px; font-weight: 550; }
+.pdash-kpi-meta { margin-top: auto; padding-top: 9px; color: var(--polka-faint); font-size: 10.5px; }
+
+.pdash-kpi--accent .pdash-kpi-icon { background: #fff; color: var(--polka-indigo); box-shadow: 0 1px 2px rgba(20, 22, 26, .06); }
+.dark .pdash-kpi--accent .pdash-kpi-icon { background: rgba(255, 255, 255, .1); color: #b9b3ff; }
+
+.pdash-kpi-icon--indigo { background: var(--polka-indigo-soft); color: var(--polka-indigo); }
+.pdash-kpi-icon--green { background: var(--polka-green-soft); color: var(--polka-green); }
+.pdash-kpi-icon--amber { background: var(--polka-amber-soft); color: var(--polka-amber); }
+.pdash-kpi--accent .pdash-kpi-icon--indigo { background: #fff; }
+.dark .pdash-kpi--accent .pdash-kpi-icon--indigo { background: rgba(255, 255, 255, .1); }

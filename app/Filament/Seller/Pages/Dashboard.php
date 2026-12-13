@@ -241,12 +241,61 @@ final class Dashboard extends BaseDashboard
         $delta = static fn (float $value): string => ($value >= 0 ? '+' : '').number_format($value, 1, ',', ' ').'%';
         $class = static fn (float $value): string => $value >= 0 ? 'up' : 'down';
 
+        $orders = number_format($summary['orders'], 0, ',', ' ');
+        $average = Money::format($summary['average_order_value'], false);
+        $margin = number_format((float) $summary['margin'], 1, ',', ' ');
+        $drr = number_format((float) $summary['drr'], 1, ',', ' ');
+
         return [
-            ['label' => 'Выручка', 'value' => Money::format($summary['revenue'], false), 'unit' => '₽', 'delta' => $delta($summary['deltas']['revenue']), 'class' => $class($summary['deltas']['revenue']), 'spark' => SvgChart::sparkline($series['revenue'], 220, 48), 'spark_area' => SvgChart::sparklineArea($series['revenue'], 220, 48), 'color' => '#4f46e5'],
-            ['label' => 'Заказы', 'value' => number_format($summary['orders'], 0, ',', ' '), 'unit' => null, 'delta' => $delta($summary['deltas']['orders']), 'class' => $class($summary['deltas']['orders']), 'spark' => SvgChart::sparkline($series['orders'], 220, 48), 'spark_area' => SvgChart::sparklineArea($series['orders'], 220, 48), 'color' => '#0e9f6a'],
-            ['label' => 'Средний чек', 'value' => Money::format($summary['average_order_value'], false), 'unit' => '₽', 'delta' => $delta($summary['deltas']['average_order_value']), 'class' => $class($summary['deltas']['average_order_value']), 'spark' => SvgChart::sparkline($series['average'], 220, 48), 'spark_area' => SvgChart::sparklineArea($series['average'], 220, 48), 'color' => '#4f46e5'],
-            ['label' => 'Чистая прибыль', 'value' => Money::format($summary['net_profit'], false), 'unit' => '₽', 'delta' => $delta($summary['deltas']['net_profit']), 'class' => $class($summary['deltas']['net_profit']), 'spark' => SvgChart::sparkline($series['profit'], 220, 48), 'spark_area' => SvgChart::sparklineArea($series['profit'], 220, 48), 'color' => '#d9453d'],
+            [
+                'label' => 'Выручка',
+                'value' => Money::format($summary['revenue'], false),
+                'unit' => '₽',
+                'delta' => $delta($summary['deltas']['revenue']),
+                'class' => $class($summary['deltas']['revenue']),
+                'meta' => $orders.' заказов · '.$margin.'% маржи',
+                'icon' => '<path d="M4 17l6-6 4 4 6-6"/><path d="M15 9h5v5"/>',
+                'tone' => 'indigo',
+                'accent' => false,
+            ],
+            [
+                'label' => 'Заказы',
+                'value' => $orders,
+                'unit' => null,
+                'delta' => $delta($summary['deltas']['orders']),
+                'class' => $class($summary['deltas']['orders']),
+                'meta' => 'средний чек '.$average.' ₽',
+                'icon' => '<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 016 0"/>',
+                'tone' => 'green',
+                'accent' => false,
+            ],
+            [
+                'label' => 'Средний чек',
+                'value' => $average,
+                'unit' => '₽',
+                'delta' => $delta($summary['deltas']['average_order_value']),
+                'class' => $class($summary['deltas']['average_order_value']),
+                'meta' => 'маржа '.$margin.'% · выкуп '.number_format((float) $summary['buyout'], 1, ',', ' ').'%',
+                'icon' => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>',
+                'tone' => 'amber',
+                'accent' => false,
+            ],
+            [
+                'label' => 'Чистая прибыль',
+                'value' => Money::format($summary['net_profit'], false),
+                'unit' => '₽',
+                'delta' => $delta($summary['deltas']['net_profit']),
+                'class' => $class($summary['deltas']['net_profit']),
+                'meta' => 'маржа '.$margin.'% · ДРР '.$drr.'%',
+                'icon' => '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/>',
+                'tone' => 'indigo',
+                'accent' => true,
+            ],
         ];
+    }
+
+    /**
+     * @param  list<string>  $labels        ];
     }
 
     /**
@@ -282,7 +331,9 @@ final class Dashboard extends BaseDashboard
             'drr' => 0.0,
             'buyout' => 0.0,
             'deltas' => ['revenue' => 0.0, 'orders' => 0.0, 'average_order_value' => 0.0, 'net_profit' => 0.0],
+            'previous' => ['revenue' => 0, 'profit' => 0, 'orders' => 0, 'margin' => 0.0, 'drr' => 0.0],
             'series' => ['labels' => array_fill(0, $period, ''), 'revenue' => $zero, 'profit' => $zero, 'orders' => $zero, 'average' => $zero],
+            'previous_series' => ['labels' => array_fill(0, $period, ''), 'revenue' => $zero, 'profit' => $zero, 'orders' => $zero, 'average' => $zero],
             'period' => ['start' => '', 'end' => '', 'days' => $period],
         ];
     }

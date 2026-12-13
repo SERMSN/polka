@@ -18,24 +18,16 @@
 
     <div class="pdash-kpis">
         @foreach ($kpis as $kpi)
-            <div @class(['pdash-kpi', 'pdash-kpi--accent' => $loop->last])>
-                <div class="pdash-kpi-label">{{ $kpi['label'] }}</div>
-                <div class="pdash-kpi-value">{{ $kpi['value'] }}@if ($kpi['unit'])<small>&nbsp;{{ $kpi['unit'] }}</small>@endif</div>
-                <div class="pdash-kpi-bottom">
+            <div @class(['pdash-kpi', 'pdash-kpi--accent' => $kpi['accent']])>
+                <div class="pdash-kpi-top">
+                    <span class="pdash-kpi-icon pdash-kpi-icon--{{ $kpi['tone'] }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{!! $kpi['icon'] !!}</svg>
+                    </span>
+                    <span class="pdash-kpi-label">{{ $kpi['label'] }}</span>
                     <span class="pdash-delta pdash-delta--{{ $kpi['class'] }}">{{ $kpi['delta'] }}</span>
-                    <span class="pdash-kpi-note">к прошлому периоду</span>
                 </div>
-                @php $gradientId = 'pdashSpark'.$loop->index; @endphp
-                <svg class="pdash-spark" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="{{ $gradientId }}" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="{{ $kpi['color'] }}" stop-opacity=".13" />
-                            <stop offset="100%" stop-color="{{ $kpi['color'] }}" stop-opacity="0" />
-                        </linearGradient>
-                    </defs>
-                    <path d="{{ $kpi['spark_area'] }}" fill="url(#{{ $gradientId }})" />
-                    <path d="{{ $kpi['spark'] }}" fill="none" stroke="{{ $kpi['color'] }}" stroke-width="1" stroke-linecap="round" opacity=".85" />
-                </svg>
+                <div class="pdash-kpi-value">{{ $kpi['value'] }}@if ($kpi['unit'])<small>&nbsp;{{ $kpi['unit'] }}</small>@endif</div>
+                <div class="pdash-kpi-meta">{{ $kpi['meta'] }}</div>
             </div>
         @endforeach
     </div>
