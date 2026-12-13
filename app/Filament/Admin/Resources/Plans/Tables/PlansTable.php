@@ -6,6 +6,8 @@ namespace App\Filament\Admin\Resources\Plans\Tables;
 
 use App\Models\Plan;
 use App\Support\Money\Money;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -41,6 +43,10 @@ final class PlansTable
             ])
             ->defaultSort('sort_order')
             ->paginated(false)
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
+            ])
             ->toolbarActions([]);
     }
 }
