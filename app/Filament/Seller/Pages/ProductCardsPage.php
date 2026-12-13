@@ -10,6 +10,7 @@ use App\Models\Seller;
 use App\Services\Catalog\CardQuality;
 use App\Support\Navigation\PolkaIcons;
 use App\Support\Ui\MarketplaceDot;
+use App\Support\Ui\ProductThumb;
 use App\Support\Ui\Ring;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -53,6 +54,11 @@ final class ProductCardsPage extends Page implements HasTable
         return $table
             ->query(Product::query()->with(['category', 'marketplace']))
             ->columns([
+                TextColumn::make('thumb')
+                    ->label('')
+                    ->html()
+                    ->getStateUsing(fn (Product $product) => ProductThumb::html($product))
+                    ->width('52px'),
                 TextColumn::make('name')
                     ->label('Товар')
                     ->searchable()
