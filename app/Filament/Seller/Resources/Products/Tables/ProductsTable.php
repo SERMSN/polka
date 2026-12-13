@@ -7,6 +7,7 @@ namespace App\Filament\Seller\Resources\Products\Tables;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Support\Ui\MarketplaceDot;
+use App\Support\Ui\ProductThumb;
 use App\Support\Money\Money;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -20,6 +21,11 @@ final class ProductsTable
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['marketplace', 'account', 'stocks']))
             ->columns([
+                TextColumn::make('thumb')
+                    ->label('')
+                    ->html()
+                    ->getStateUsing(fn (Product $product) => ProductThumb::html($product))
+                    ->width('52px'),
                 TextColumn::make('name')
                     ->label('Товар')
                     ->searchable()

@@ -79,6 +79,7 @@ final class SellerPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_BEFORE, fn (): View => view('filament.user-menu.tenant'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): View => view('filament.auth.login-links'))
             ->renderHook(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE, fn (): View => view('filament.seller.accounts-cards'))
+            ->renderHook(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE, fn (): View => view('filament.seller.section-insights'))
             ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.seller.mobile-nav'))
             ->renderHook(PanelsRenderHook::FOOTER, function (): ?View {
                 // На страницах входа и регистрации футер не нужен.

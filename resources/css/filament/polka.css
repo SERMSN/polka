@@ -3039,3 +3039,121 @@ button.pdash-tbtn {
 
     .fi-main { padding-bottom: 70px; }
 }
+
+/* Фото товара в таблице */
+.p-thumb {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--polka-paper);
+    border: 1px solid var(--polka-line);
+    color: var(--polka-muted);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.p-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.p-thumb--ozon { background: color-mix(in srgb, var(--mk-ozon) 12%, var(--polka-card)); color: var(--mk-ozon); border-color: transparent; }
+.p-thumb--wb { background: color-mix(in srgb, var(--mk-wb) 12%, var(--polka-card)); color: var(--mk-wb); border-color: transparent; }
+.p-thumb--gray { background: var(--polka-paper); }
+
+/* Виджеты разделов: карточки + донат */
+.insights {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.insight-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(80px, 1fr);
+    gap: 10px;
+}
+
+.insight-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 16px;
+    border: 1px solid var(--polka-line);
+    border-radius: var(--mk-radius);
+    background: var(--polka-card);
+    box-shadow: var(--polka-shadow-s);
+}
+
+.insight-label { color: var(--polka-muted); font-size: 10px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.insight-value { margin-top: 5px; color: var(--polka-ink); font-size: 20px; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.insight-value--green { color: var(--polka-green); }
+.insight-value--amber { color: var(--polka-amber); }
+.insight-value--red { color: var(--polka-red); }
+.insight-hint { margin-top: 3px; color: var(--polka-faint); font-size: 10.5px; }
+
+.insight-donut-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--polka-line);
+    border-radius: var(--mk-radius);
+    background: var(--polka-card);
+    box-shadow: var(--polka-shadow-s);
+}
+
+.insight-donut-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 650; }
+.insight-donut-total { color: var(--polka-muted); font-size: 10.5px; font-weight: 500; }
+
+.insight-donut {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin: 2px auto 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.insight-donut::after {
+    content: '';
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    background: var(--polka-card);
+}
+
+.insight-donut span {
+    position: relative;
+    z-index: 1;
+    font-size: 10px;
+    font-weight: 650;
+    color: var(--polka-ink2);
+    text-align: center;
+    max-width: 66px;
+    line-height: 1.2;
+}
+
+.insight-legend { display: flex; flex-direction: column; gap: 5px; }
+.insight-legend-row { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--polka-muted); }
+.insight-legend-row i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.insight-legend-row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--polka-ink2); }
+.insight-legend-row .pc { font-variant-numeric: tabular-nums; }
+.insight-legend-row .vl { min-width: 52px; text-align: right; color: var(--polka-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1180px) {
+    .insights { grid-template-columns: minmax(0, 1fr); }
+    .insight-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+    .insight-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .insight-value { font-size: 17px; }
+}
+
+/* Меню: подсветка пункта не наезжает на соседние */
+.fi-sidebar-nav { row-gap: 2px !important; }
+.fi-sidebar-nav-groups { row-gap: 2px !important; }
+.fi-sidebar-item { padding-block: 1px; }
