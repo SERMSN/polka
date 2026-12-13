@@ -48,6 +48,12 @@ test: ## Запустить PHPUnit
 	docker compose run --rm --no-deps -e RUN_MIGRATIONS=false -e APP_SEED=false -e APP_ENV=testing -e DB_DATABASE=polka_test -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync app php artisan test --compact
 	@docker compose exec -T app sh -c 'chown -R www-data:www-data storage bootstrap/cache && chmod -R ug+rwX storage bootstrap/cache && php artisan view:clear' >/dev/null 2>&1 || true
 
+backup: ## Сделать дамп базы в backups/
+	@bash scripts/backup-db.sh
+
+restore: ## Восстановить базу: make restore FILE=backups/polka_....sql.gz
+	@bash scripts/restore-db.sh "$(FILE)"
+
 lint: ## Форматирование Pint
 	docker compose run --rm --no-deps -e RUN_MIGRATIONS=false -e APP_SEED=false app vendor/bin/pint --dirty
 

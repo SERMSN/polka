@@ -55,3 +55,6 @@ demo_flow.html
 # reference font archives
 /seller-analytics/fonts/*.zip
 /seller-analytics/fonts/*.ttc
+
+# локальные бэкапы базы
+/backups
