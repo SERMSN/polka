@@ -139,7 +139,7 @@ final class Dashboard extends BaseDashboard
             ],
             'abc' => $seller ? $service->abcAnalysis($seller, $period, $marketplace?->id, $endDate) : [],
             'feed' => $this->buildFeed($summary),
-            'topProducts' => $seller ? $service->topProducts($seller, $period, $marketplace?->id) : [],
+            'topProducts' => $seller ? $service->topProducts($seller, $period, $marketplace?->id, 6) : [],
             'channels' => $seller ? $service->channelBreakdown($seller, $period, $marketplace?->id, $endDate) : [],
             'stockSummary' => $seller ? $service->stockSummary($seller) : ['available' => 0, 'transit' => 0, 'deficit' => 0, 'average_days' => 0.0],
             'accountBreakdown' => $seller ? $service->accountBreakdown($seller, $period, $marketplace?->id, $endDate) : [],

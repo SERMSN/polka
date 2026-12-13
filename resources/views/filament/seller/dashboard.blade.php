@@ -266,6 +266,18 @@
                     <div class="pdash-abc-row"><span><i class="pdash-abc-dot pdash-abc-c"></i>Группа C</span><b>{{ $abc['c']['count'] ?? 0 }} SKU</b><span class="pc">{{ number_format((float) ($abc['c']['share'] ?? 0), 1, ',', ' ') }}%</span></div>
                 </div>
                 <div class="pdash-abc-note">A — {{ $abc['a']['count'] ?? 0 }} SKU дают {{ number_format((float) ($abc['a']['share'] ?? 0), 0, ',', ' ') }}% выручки</div>
+
+                @if (! empty($abc['top']))
+                    <div class="pdash-abc-top">
+                        <div class="pdash-abc-top-title">Топ A по выручке</div>
+                        @foreach ($abc['top'] as $topProduct)
+                            <div class="pdash-abc-top-row">
+                                <span class="nm">{{ $topProduct['name'] }}</span>
+                                <b>{{ number_format((float) $topProduct['share'], 1, ',', ' ') }}%</b>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </section>
 
@@ -294,7 +306,7 @@
             <div class="pdash-panel-head">
                 <div>
                     <div class="pdash-panel-title">Топ товаров по выручке</div>
-                    <div class="pdash-panel-sub">{{ $periodLabel }} · {{ count($topProducts) }} из 1 248 SKU</div>
+                    <div class="pdash-panel-sub">{{ $periodLabel }} · {{ count($topProducts) }} товаров по выручке</div>
                 </div>
                 <a class="pdash-link" href="{{ url('/seller/'.($seller?->public_id).'/products') }}">Все товары →</a>
             </div>

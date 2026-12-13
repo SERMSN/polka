@@ -326,11 +326,11 @@ final class DashboardMetricsService
             ->selectRaw("COALESCE(c.name, 'Без категории') as category, SUM(m.revenue) as revenue")
             ->groupBy('category')
             ->orderByDesc('revenue')
-            ->limit(4)
+            ->limit(6)
             ->get();
 
         $total = max(1, (int) $rows->sum('revenue'));
-        $colors = ['#4F46E5', '#0E9F6A', '#F0A028', '#D6D2FB'];
+        $colors = ['#4F46E5', '#0E9F6A', '#F0A028', '#D6D2FB', '#A6AAB1', '#2FA8D8'];
 
         return $rows->values()->map(fn ($row, int $index): array => [
             'label' => (string) $row->category,

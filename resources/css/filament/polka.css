@@ -3486,16 +3486,17 @@ body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
     gap: 12px;
 }
 
-.pdash-goal-body { padding: 12px 18px 0; }
+.pdash-goal-body { display: flex; flex-direction: column; min-height: calc(100% - 40px); padding: 12px 18px 14px; }
 .pdash-goal-value { font-size: 17px; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .pdash-goal-value span { color: var(--polka-muted); font-size: 11.5px; font-weight: 500; }
 .pdash-goal-bar { height: 7px; margin: 10px 0 6px; border-radius: 999px; background: var(--polka-line-soft); overflow: hidden; }
 .pdash-goal-bar i { display: block; height: 100%; border-radius: 999px; background: var(--polka-indigo); }
 .pdash-goal-meta { color: var(--polka-muted); font-size: 10.5px; }
 .pdash-goal-empty { color: var(--polka-muted); font-size: 11.5px; line-height: 1.5; }
-.pdash-goal-actions { margin-top: 8px; }
+.pdash-goal-actions { margin-top: auto; display: flex; align-items: center; gap: 8px; }
 .pdash-goal-edit { border: 0; background: transparent; padding: 0; color: var(--polka-indigo); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
 .pdash-goal-form { display: flex; gap: 6px; margin-top: 8px; }
+.pdash-goal-saved { color: var(--polka-green); font-size: 10.5px; font-weight: 600; }
 .pdash-goal-form input {
     width: 100%;
     min-width: 0;
@@ -3523,7 +3524,12 @@ body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
 }
 .dark .pdash-goal-form button { background: #fff; color: #14161a; }
 
-.pdash-abc-body { padding: 12px 18px 0; }
+.pdash-abc-body { display: flex; flex-direction: column; min-height: calc(100% - 40px); padding: 12px 18px 14px; }
+.pdash-abc-top { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--polka-line-soft); }
+.pdash-abc-top-title { margin-bottom: 5px; color: var(--polka-faint); font-size: 9.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.pdash-abc-top-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--polka-ink2); padding: 2px 0; }
+.pdash-abc-top-row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pdash-abc-top-row b { color: var(--polka-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
 .pdash-abc-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--polka-line-soft); }
 .pdash-abc-bar i { display: block; height: 100%; }
 .pdash-abc-a { background: var(--polka-indigo); }
@@ -3561,3 +3567,11 @@ body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
 .pdash-insights { align-items: start; }
 .pdash-insights .pdash-panel { overflow: hidden; }
 .pdash-feed-list { padding-bottom: 8px; }
+
+/* выравниваем карточки цели/ABC/ленты по высоте ряда */
+.pdash-insights { align-items: stretch; }
+.pdash-insights .pdash-panel { height: 100%; }
+
+/* Структура выручки: донат по центру, футер у нижнего края */
+.pdash-row3 .pdash-panel:last-child { display: flex; flex-direction: column; }
+.pdash-row3 .pdash-donut-wrap { flex: 1; }
