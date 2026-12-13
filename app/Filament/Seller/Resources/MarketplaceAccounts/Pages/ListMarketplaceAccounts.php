@@ -79,6 +79,64 @@ final class ListMarketplaceAccounts extends ListRecords
                         ->success()
                         ->send();
                 }),
+            Action::make('connectWbFake')
+                ->label('Подключить WB (fake)')
+                ->icon('heroicon-o-plus')
+                ->color('gray')
+                ->modalHeading('Подключить тестовый Wildberries')
+                ->modalDescription('Fake-кабинет WB: те же DTO и синхронизация, реальные запросы не выполняются.')
+                ->schema([
+                    TextInput::make('name')
+                        ->label('Название магазина')
+                        ->default('WB · Fake')
+                        ->required()
+                        ->maxLength(120),
+                    TextInput::make('external_client_id')
+                        ->label('Client-Id')
+                        ->default(fn (): string => 'fake-wb-'.Str::lower(Str::random(8)))
+                        ->required()
+                        ->maxLength(120),
+                    TextInput::make('api_key')
+                        ->label('Api-Key')
+                        ->default('fake-api-key')
+                        ->password()
+                        ->required()
+                        ->maxLength(120),
+                ])
+                ->action(function (array $data): void {
+                    $tenant = Filament::getTenant();
+                    $seller = $tenant instanceof Seller ? $tenant : null;
+
+                    if (! $seller) {
+                        Notification::make()->title('Кабинет не найден')->danger()->send();
+
+                        return;
+                    }
+
+                    $wildberries = Marketplace::query()->where('code', 'wildberries')->firstOrFail();
+
+                    $account = MarketplaceAccount::query()->create([
+                        'seller_id' => $seller->id,
+                        'marketplace_id' => $wildberries->id,
+                        'name' => (string) $data['name'],
+                        'external_client_id' => (string) $data['external_client_id'],
+                        'credentials' => [
+                            'client_id' => (string) $data['external_client_id'],
+                            'api_key' => (string) $data['api_key'],
+                        ],
+                        'credential_last4' => substr((string) $data['api_key'], -4),
+                        'environment' => 'fake',
+                        'capabilities' => ['products' => true, 'orders' => true, 'finance' => true],
+                        'status' => 'connected',
+                        'sync_status' => 'idle',
+                    ]);
+
+                    Notification::make()
+                        ->title('Fake-кабинет WB подключён')
+                        ->body($account->name)
+                        ->success()
+                        ->send();
+                }),
         ];
     }
 }

@@ -19,17 +19,25 @@
                     <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ $card['hint'] }}</div>
                 </div>
 
-                <a
-                    href="{{ route('seller.reports.export', ['seller' => $tenant, 'type' => $card['type'], 'from' => $from, 'to' => $to]) }}"
-                    class="mt-4 inline-flex items-center justify-center rounded-lg bg-gray-950 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-950"
-                >
-                    Скачать CSV
-                </a>
+                <div class="mt-4 grid grid-cols-2 gap-2">
+                    <a
+                        href="{{ route('seller.reports.export', ['seller' => $tenant, 'type' => $card['type'], 'from' => $from, 'to' => $to, 'format' => 'csv']) }}"
+                        class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 dark:border-white/10 dark:text-gray-100 dark:hover:bg-white/5"
+                    >
+                        CSV
+                    </a>
+                    <a
+                        href="{{ route('seller.reports.export', ['seller' => $tenant, 'type' => $card['type'], 'from' => $from, 'to' => $to, 'format' => 'xlsx']) }}"
+                        class="inline-flex items-center justify-center rounded-lg bg-gray-950 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-950"
+                    >
+                        XLSX
+                    </a>
+                </div>
             </div>
         @endforeach
     </div>
 
     <p class="text-xs text-gray-500 dark:text-gray-400">
-        Файлы выгружаются в CSV с разделителем «;» и BOM — Excel открывает их без настройки кодировки.
+        CSV — с разделителем «;» и BOM, открывается в Excel без настройки кодировки. XLSX — готовый лист с шапкой.
     </p>
 </x-filament-panels::page>

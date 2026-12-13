@@ -8,6 +8,7 @@ use App\Models\FinanceTransaction;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Seller;
+use App\Support\Export\XlsxWriter;
 use App\Support\Filters\PeriodFilter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -16,6 +17,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class SellerReportExportController extends Controller
 {
     private const TYPES = ['orders', 'products', 'finance'];
+
+    private const SHEET_NAMES = [
+        'orders' => 'Заказы',
+        'products' => 'Товары',
+        'finance' => 'Финансы',
+    ];
 
     public function __invoke(Request $request, Seller $seller): StreamedResponse|Response
     {
@@ -39,7 +46,22 @@ final class SellerReportExportController extends Controller
             default => $this->orders($seller, $since, $until),
         };
 
-        $filename = sprintf('%s-%s.csv', $type, now()->format('Y-m-d'));
+        $format = (string) $request->query('format', 'csv');
+        abort_unless(in_array($format, ['csv', 'xlsx'], true), 404);
+
+        $baseName = sprintf('%s-%s', $type, now()->format('Y-m-d'));
+
+        if ($format === 'xlsx') {
+            $content = XlsxWriter::fromRows($header, $rows, self::SHEET_NAMES[$type]);
+
+            return response()->streamDownload(
+                static function () use ($content): void {
+                    echo $content;
+                },
+                $baseName.'.xlsx',
+                ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+            );
+        }
 
         return response()->streamDownload(function () use ($header, $rows): void {
             $handle = fopen('php://output', 'wb');
@@ -56,7 +78,7 @@ final class SellerReportExportController extends Controller
             }
 
             fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $baseName.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /**

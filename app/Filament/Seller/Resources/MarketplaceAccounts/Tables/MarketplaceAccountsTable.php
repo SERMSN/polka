@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Seller\Resources\MarketplaceAccounts\Tables;
 
+use App\Filament\Seller\Pages\WebhookEventsPage;
 use App\Filament\Seller\Resources\Reconciliations\MarketplaceReconciliationResource;
 use App\Filament\Seller\Resources\SyncRuns\SyncRunResource;
 use App\Jobs\ProcessMarketplaceWebhookEventJob;
@@ -211,10 +212,8 @@ final class MarketplaceAccountsTable
                     Action::make('webhookEvents')
                         ->label('Webhooks')
                         ->icon('heroicon-o-bolt')
-                        ->modalHeading('Webhook-события')
-                        ->modalSubmitAction(false)
-                        ->modalContent(fn (MarketplaceAccount $record) => view('filament.marketplace.webhook-events', [
-                            'events' => $record->webhookEvents()->latest()->limit(10)->get(),
+                        ->url(fn (MarketplaceAccount $record): string => WebhookEventsPage::getUrl([
+                            'account' => $record->id,
                         ])),
                 ])
                     ->icon('heroicon-m-ellipsis-horizontal')
