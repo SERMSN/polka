@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     // After impersonating this is where we'll redirect you to.
-    'redirect_to' => env('FILAMENT_IMPERSONATE_REDIRECT', '/'),
+    'redirect_to' => env('FILAMENT_IMPERSONATE_REDIRECT', '/admin'),
 
     // We wire up a route for the "leave" button. You can change the middleware stack here if needed.
     'leave_middleware' => env('FILAMENT_IMPERSONATE_LEAVE_MIDDLEWARE', 'web'),

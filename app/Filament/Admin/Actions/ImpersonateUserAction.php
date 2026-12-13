@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Admin\Actions;
 
+use App\Filament\Admin\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -53,6 +54,8 @@ final class ImpersonateUserAction extends Action
                 }
 
                 session()->put('impersonation_reason', (string) $data['reason']);
+                // Возвращаем админа туда, откуда он вошёл, когда нажмёт «Выйти».
+                session()->put('impersonate.back_to', UserResource::getUrl('index'));
 
                 if (! Impersonation::enter($admin, $record, 'web')) {
                     Notification::make()->title('Не удалось войти в кабинет')->danger()->send();
