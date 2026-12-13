@@ -22,6 +22,10 @@ Route::get('/admin/access-logs/export', AdminAccessLogExportController::class)
     ->middleware('auth')
     ->name('admin.access-logs.export');
 
+Route::post('/seller/{seller:public_id}/goal', \App\Http\Controllers\SellerGoalController::class)
+    ->middleware('auth')
+    ->name('seller.goal');
+
 Route::get('/seller/{seller:public_id}/webhooks', fn (\App\Models\Seller $seller) => redirect('/seller/'.$seller->public_id.'/events'))
     ->middleware('auth')
     ->name('seller.events.legacy');

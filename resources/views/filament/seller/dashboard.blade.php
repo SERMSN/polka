@@ -214,6 +214,81 @@
         </section>
     </div>
 
+    <div class="pdash-insights">
+        <section class="pdash-panel pdash-goal" x-data="{ editing: false }">
+            <div class="pdash-widget-head">
+                <span class="pdash-panel-title">Цель месяца</span>
+                <span class="pdash-panel-sub">{{ $goal['month'] }}</span>
+            </div>
+            <div class="pdash-goal-body">
+                @if ($goal['target'] > 0)
+                    <div class="pdash-goal-value">
+                        {{ $formatMoney($goal['revenue']) }}<span> из {{ $formatMoney($goal['target']) }}</span>
+                    </div>
+                    <div class="pdash-goal-bar"><i style="width: {{ min(100, max(2, (float) $goal['percent'])) }}%"></i></div>
+                    <div class="pdash-goal-meta">
+                        {{ number_format((float) $goal['percent'], 1, ',', ' ') }}% · осталось
+                        {{ $formatMoney(max(0, (int) $goal['target'] - (int) $goal['revenue'])) }}
+                    </div>
+                @else
+                    <div class="pdash-goal-empty">Цель не задана. Поставьте сумму на месяц — покажем, сколько осталось.</div>
+                @endif
+
+                <div class="pdash-goal-actions">
+                    <button type="button" class="pdash-goal-edit" x-on:click="editing = ! editing">Изменить</button>
+                    @if (session('goal_saved'))
+                        <span class="pdash-goal-saved">Сохранено</span>
+                    @endif
+                </div>
+
+                <form method="POST" action="{{ route('seller.goal', $seller) }}" class="pdash-goal-form" x-show="editing" x-cloak>
+                    @csrf
+                    <input type="number" name="goal" min="1000" step="1000" placeholder="Сумма, ₽" value="{{ (int) $goal['target'] > 0 ? (int) round($goal['target'] / 100) : '' }}">
+                    <button type="submit">Сохранить</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="pdash-panel pdash-abc">
+            <div class="pdash-widget-head">
+                <span class="pdash-panel-title">ABC-анализ</span>
+                <span class="pdash-panel-sub">вклад SKU в выручку</span>
+            </div>
+            <div class="pdash-abc-body">
+                <div class="pdash-abc-bar">
+                    <i class="pdash-abc-a" style="width: {{ (float) ($abc['a']['share'] ?? 0) }}%"></i>
+                    <i class="pdash-abc-b" style="width: {{ (float) ($abc['b']['share'] ?? 0) }}%"></i>
+                    <i class="pdash-abc-c" style="width: {{ (float) ($abc['c']['share'] ?? 0) }}%"></i>
+                </div>
+                <div class="pdash-abc-legend">
+                    <div class="pdash-abc-row"><span><i class="pdash-abc-dot pdash-abc-a"></i>Группа A</span><b>{{ $abc['a']['count'] ?? 0 }} SKU</b><span class="pc">{{ number_format((float) ($abc['a']['share'] ?? 0), 1, ',', ' ') }}%</span></div>
+                    <div class="pdash-abc-row"><span><i class="pdash-abc-dot pdash-abc-b"></i>Группа B</span><b>{{ $abc['b']['count'] ?? 0 }} SKU</b><span class="pc">{{ number_format((float) ($abc['b']['share'] ?? 0), 1, ',', ' ') }}%</span></div>
+                    <div class="pdash-abc-row"><span><i class="pdash-abc-dot pdash-abc-c"></i>Группа C</span><b>{{ $abc['c']['count'] ?? 0 }} SKU</b><span class="pc">{{ number_format((float) ($abc['c']['share'] ?? 0), 1, ',', ' ') }}%</span></div>
+                </div>
+                <div class="pdash-abc-note">A — {{ $abc['a']['count'] ?? 0 }} SKU дают {{ number_format((float) ($abc['a']['share'] ?? 0), 0, ',', ' ') }}% выручки</div>
+            </div>
+        </section>
+
+        <section class="pdash-panel pdash-feed">
+            <div class="pdash-widget-head">
+                <span class="pdash-panel-title">Что изменилось</span>
+                <span class="pdash-panel-sub">к прошлому периоду</span>
+            </div>
+            <div class="pdash-feed-list">
+                @foreach ($feed as $item)
+                    <div class="pdash-feed-item">
+                        <i class="mk-dot mk-dot--{{ $item['tone'] }}"></i>
+                        <div class="pdash-feed-body">
+                            <div class="pdash-feed-title">{{ $item['title'] }}</div>
+                            <div class="pdash-feed-hint">{{ $item['hint'] }}</div>
+                        </div>
+                        <b class="pdash-feed-delta pdash-feed-delta--{{ $item['tone'] }}">{{ $item['delta'] }}</b>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    </div>
+
     <div class="pdash-row3">
         <section class="pdash-panel">
             <div class="pdash-panel-head">

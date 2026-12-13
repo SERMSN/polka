@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Seller\Pages;
 
+use App\Models\DailySellerMetric;
 use App\Models\Marketplace;
 use App\Models\Seller;
 use App\Services\Analytics\DashboardMetricsService;
@@ -14,6 +15,7 @@ use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -83,6 +85,15 @@ final class Dashboard extends BaseDashboard
 
         $structure = $seller ? $service->revenueStructure($seller, $period, $marketplace?->id, $endDate) : [];
 
+        $goalTarget = (int) ($seller?->settings['revenue_goal'] ?? 0);
+        $monthStart = CarbonImmutable::now()->startOfMonth();
+        $monthRevenue = $seller
+            ? (int) DailySellerMetric::query()
+                ->where('seller_id', $seller->id)
+                ->whereBetween('date', [$monthStart->toDateString(), CarbonImmutable::today()->toDateString()])
+                ->sum('revenue')
+            : 0;
+
         return [
             'seller' => $seller,
             'userName' => (string) (auth()->user()?->name ?? ''),
@@ -120,6 +131,14 @@ final class Dashboard extends BaseDashboard
             ],
             'structure' => $structure,
             'donutSegments' => SvgChart::donutSegments($structure),
+            'goal' => [
+                'target' => $goalTarget,
+                'revenue' => $monthRevenue,
+                'percent' => $goalTarget > 0 ? round($monthRevenue / $goalTarget * 100, 1) : 0.0,
+                'month' => CarbonImmutable::now()->locale('ru')->translatedFormat('F'),
+            ],
+            'abc' => $seller ? $service->abcAnalysis($seller, $period, $marketplace?->id, $endDate) : [],
+            'feed' => $this->buildFeed($summary),
             'topProducts' => $seller ? $service->topProducts($seller, $period, $marketplace?->id) : [],
             'channels' => $seller ? $service->channelBreakdown($seller, $period, $marketplace?->id, $endDate) : [],
             'stockSummary' => $seller ? $service->stockSummary($seller) : ['available' => 0, 'transit' => 0, 'deficit' => 0, 'average_days' => 0.0],
@@ -128,6 +147,55 @@ final class Dashboard extends BaseDashboard
             'formatMoney' => Money::format(...),
             'formatCompact' => Money::formatCompact(...),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $summary
+     * @return list<array{title: string, hint: string, delta: string, tone: string}>
+     */
+    private function buildFeed(array $summary): array
+    {
+        $previous = $summary['previous'];
+        $deltas = $summary['deltas'];
+        $marginDiff = round((float) $summary['margin'] - (float) $previous['margin'], 1);
+        $drrDiff = round((float) $summary['drr'] - (float) $previous['drr'], 1);
+
+        return [
+            [
+                'title' => 'Выручка',
+                'hint' => 'к прошлому периоду',
+                'delta' => $this->signedPercent((float) $deltas['revenue']),
+                'tone' => $deltas['revenue'] >= 0 ? 'green' : 'red',
+            ],
+            [
+                'title' => 'Чистая прибыль',
+                'hint' => 'к прошлому периоду',
+                'delta' => $this->signedPercent((float) $deltas['net_profit']),
+                'tone' => $deltas['net_profit'] >= 0 ? 'green' : 'red',
+            ],
+            [
+                'title' => 'Маржа',
+                'hint' => 'сейчас '.number_format((float) $summary['margin'], 1, ',', ' ').'%',
+                'delta' => $this->signedPoints($marginDiff),
+                'tone' => $marginDiff >= 0 ? 'green' : 'red',
+            ],
+            [
+                'title' => 'ДРР',
+                'hint' => 'сейчас '.number_format((float) $summary['drr'], 1, ',', ' ').'%',
+                'delta' => $this->signedPoints($drrDiff),
+                'tone' => $drrDiff <= 0 ? 'green' : 'red',
+            ],
+        ];
+    }
+
+    private function signedPercent(float $value): string
+    {
+        return ($value > 0 ? '+' : ($value < 0 ? '−' : '')).number_format(abs($value), 1, ',', ' ').'%';
+    }
+
+    private function signedPoints(float $value): string
+    {
+        return ($value > 0 ? '+' : ($value < 0 ? '−' : '')).number_format(abs($value), 1, ',', ' ').' п.п.';
     }
 
     private function updatedAt(?Seller $seller): string

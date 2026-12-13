@@ -48,6 +48,13 @@ final class DashboardMetricsService
             'margin' => $revenue > 0 ? round($profit / $revenue * 100, 1) : 0.0,
             'drr' => $revenue > 0 ? round($ads / $revenue * 100, 1) : 0.0,
             'buyout' => $units > 0 ? round(($units - $returned) / $units * 100, 1) : 0.0,
+            'previous' => [
+                'revenue' => $previousRevenue,
+                'profit' => $previousProfit,
+                'orders' => $previousOrders,
+                'margin' => $previousRevenue > 0 ? round($previousProfit / $previousRevenue * 100, 1) : 0.0,
+                'drr' => $previousRevenue > 0 ? round((int) $previous->sum('ads_spend') / $previousRevenue * 100, 1) : 0.0,
+            ],
             'deltas' => [
                 'revenue' => $this->delta($revenue, $previousRevenue),
                 'orders' => $this->delta($orders, $previousOrders),
@@ -61,6 +68,52 @@ final class DashboardMetricsService
             'series' => $this->series($current, $start, $end),
             'previous_series' => $this->series($previous, $previousStart, $previousEnd),
             'period' => ['start' => $start->toDateString(), 'end' => $end->toDateString(), 'days' => $days],
+        ];
+    }
+
+    /**
+     * @return array{a: array{count: int, revenue: int, share: float}, b: array{count: int, revenue: int, share: float}, c: array{count: int, revenue: int, share: float}, total: int, top: list<array{name: string, share: float}>}
+     */
+    public function abcAnalysis(Seller $seller, int $days = 30, ?int $marketplaceId = null, ?CarbonImmutable $endDate = null): array
+    {
+        $end = $endDate ?? $this->latestDate($seller, $marketplaceId);
+        $start = $end->subDays($days - 1);
+
+        $rows = DB::table('daily_product_metrics as m')
+            ->join('products as p', 'p.id', '=', 'm.product_id')
+            ->where('m.seller_id', $seller->id)
+            ->whereBetween('m.date', [$start->toDateString(), $end->toDateString()])
+            ->when($marketplaceId !== null, fn ($query) => $query->where('p.marketplace_id', $marketplaceId))
+            ->selectRaw('p.name as name, SUM(m.revenue) as revenue')
+            ->groupBy('p.id', 'p.name')
+            ->orderByDesc('revenue')
+            ->get();
+
+        $total = (int) $rows->sum('revenue');
+        $groups = ['a' => ['count' => 0, 'revenue' => 0], 'b' => ['count' => 0, 'revenue' => 0], 'c' => ['count' => 0, 'revenue' => 0]];
+        $cumulative = 0.0;
+        $top = [];
+
+        foreach ($rows as $row) {
+            $revenue = (int) $row->revenue;
+            $cumulative += $total > 0 ? $revenue / $total * 100 : 0;
+
+            $group = $cumulative <= 80 ? 'a' : ($cumulative <= 95 ? 'b' : 'c');
+
+            $groups[$group]['count']++;
+            $groups[$group]['revenue'] += $revenue;
+
+            if ($group === 'a' && count($top) < 3) {
+                $top[] = ['name' => (string) $row->name, 'share' => $total > 0 ? round($revenue / $total * 100, 1) : 0.0];
+            }
+        }
+
+        return [
+            'a' => [...$groups['a'], 'share' => $total > 0 ? round($groups['a']['revenue'] / $total * 100, 1) : 0.0],
+            'b' => [...$groups['b'], 'share' => $total > 0 ? round($groups['b']['revenue'] / $total * 100, 1) : 0.0],
+            'c' => [...$groups['c'], 'share' => $total > 0 ? round($groups['c']['revenue'] / $total * 100, 1) : 0.0],
+            'total' => $total,
+            'top' => $top,
         ];
     }
 

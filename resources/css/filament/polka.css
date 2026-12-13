@@ -3478,3 +3478,86 @@ body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
     text-decoration: none;
 }
 .pdash-empty-links a:hover { background: var(--polka-paper); }
+
+/* Обзор: цель месяца, ABC и лента изменений */
+.pdash-insights {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.25fr);
+    gap: 12px;
+}
+
+.pdash-goal-body { padding: 12px 18px 0; }
+.pdash-goal-value { font-size: 17px; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pdash-goal-value span { color: var(--polka-muted); font-size: 11.5px; font-weight: 500; }
+.pdash-goal-bar { height: 7px; margin: 10px 0 6px; border-radius: 999px; background: var(--polka-line-soft); overflow: hidden; }
+.pdash-goal-bar i { display: block; height: 100%; border-radius: 999px; background: var(--polka-indigo); }
+.pdash-goal-meta { color: var(--polka-muted); font-size: 10.5px; }
+.pdash-goal-empty { color: var(--polka-muted); font-size: 11.5px; line-height: 1.5; }
+.pdash-goal-actions { margin-top: 8px; }
+.pdash-goal-edit { border: 0; background: transparent; padding: 0; color: var(--polka-indigo); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.pdash-goal-form { display: flex; gap: 6px; margin-top: 8px; }
+.pdash-goal-form input {
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--polka-line);
+    border-radius: 8px;
+    background: var(--polka-paper);
+    color: var(--polka-ink);
+    font: inherit;
+    font-size: 11.5px;
+}
+.pdash-goal-form button {
+    flex: none;
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--polka-ink);
+    color: #fff;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.dark .pdash-goal-form button { background: #fff; color: #14161a; }
+
+.pdash-abc-body { padding: 12px 18px 0; }
+.pdash-abc-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--polka-line-soft); }
+.pdash-abc-bar i { display: block; height: 100%; }
+.pdash-abc-a { background: var(--polka-indigo); }
+.pdash-abc-b { background: var(--polka-amber); }
+.pdash-abc-c { background: var(--polka-faint); }
+.pdash-abc-legend { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.pdash-abc-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--polka-muted); }
+.pdash-abc-row span:first-child { display: inline-flex; align-items: center; gap: 6px; flex: 1; color: var(--polka-ink2); }
+.pdash-abc-row b { color: var(--polka-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.pdash-abc-row .pc { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.pdash-abc-dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+.pdash-abc-note { margin-top: 10px; color: var(--polka-faint); font-size: 10px; }
+
+.pdash-feed-list { display: flex; flex-direction: column; padding: 6px 18px 14px; }
+.pdash-feed-item { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--polka-line-soft); }
+.pdash-feed-item:last-child { border-bottom: 0; }
+.pdash-feed-body { flex: 1; min-width: 0; }
+.pdash-feed-title { font-size: 11.5px; font-weight: 600; color: var(--polka-ink); }
+.pdash-feed-hint { color: var(--polka-muted); font-size: 10px; }
+.pdash-feed-delta { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pdash-feed-delta--green { color: var(--polka-green); }
+.pdash-feed-delta--red { color: var(--polka-red); }
+.pdash-feed-delta--gray { color: var(--polka-muted); }
+
+@media (max-width: 1180px) {
+    .pdash-insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pdash-feed { grid-column: span 2; }
+}
+
+@media (max-width: 760px) {
+    .pdash-insights { grid-template-columns: minmax(0, 1fr); }
+    .pdash-feed { grid-column: span 1; }
+}
+
+.pdash-insights { align-items: start; }
+.pdash-insights .pdash-panel { overflow: hidden; }
+.pdash-feed-list { padding-bottom: 8px; }
