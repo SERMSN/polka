@@ -2645,3 +2645,78 @@ button.pdash-tbtn {
         display: none;
     }
 }
+
+/* Свёрнутое меню — 63px */
+@media (min-width: 1024px) {
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar {
+        width: 63px !important;
+        padding: 20px 8px 16px !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-topbar {
+        width: calc(100% - 63px) !important;
+        margin-inline-start: 63px !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-main {
+        width: calc(100% - 63px) !important;
+        margin-inline-start: 63px !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-nav-groups,
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item,
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
+        width: 47px !important;
+        max-width: 47px !important;
+        margin-inline: auto !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
+        justify-content: center !important;
+        padding-inline: 0 !important;
+    }
+}
+
+/* Круглые бейджи в меню */
+.fi-sidebar-item-badge-ctn .fi-badge {
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 5px !important;
+    border-radius: 999px !important;
+    display: inline-grid;
+    place-items: center;
+}
+
+/* Спарклайн не наезжает на текст KPI */
+.pdash-kpi-bottom { padding-right: 96px; }
+.pdash-kpi-value { position: relative; z-index: 1; }
+
+/* Футер: маркетплейсы и счётчик справа */
+.pdash-syncbar { align-items: center; }
+.pdash-syncbar-text { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pdash-syncbar-right { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.pdash-syncbar-right a { margin-left: 8px; }
+
+.pfoot-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+}
+
+.pfoot-badge--ozon { background: var(--mk-ozon); }
+.pfoot-badge--wb { background: var(--mk-wb); }
+
+.pfoot-badge--count {
+    background: var(--polka-paper);
+    color: var(--polka-ink2);
+    border: 1px solid var(--polka-line);
+    font-weight: 650;
+}
+
+.dark .pfoot-badge--count { background: #111419; }

@@ -66,7 +66,7 @@
                     @endforeach
                     <path d="{{ $chart['areaPath'] }}" fill="url(#pdashRevenueFill)" x-bind:opacity="mode === 'revenue' ? 1 : 0.15" />
                     <path d="{{ $chart['revenuePath'] }}" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" x-bind:opacity="mode === 'revenue' ? 1 : 0.3" />
-                    <path d="{{ $chart['profitPath'] }}" fill="none" stroke="#0e9f6a" stroke-width="2" stroke-linecap="round" x-bind:opacity="mode === 'profit' ? 1 : 0.35" />
+                    <path d="{{ $chart['profitPath'] }}" fill="none" stroke="#0e9f6a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" x-bind:opacity="mode === 'profit' ? 1 : 0.4" />
                     <line class="pdash-chart-guide" x1="44" x2="44" y1="14" y2="248" stroke="var(--pdash-axis)" stroke-width="1" stroke-dasharray="3 4" opacity="0" />
                     <circle class="pdash-chart-dot pdash-chart-dot--revenue" cx="0" cy="0" r="3.6" fill="#4f46e5" stroke="var(--polka-card)" stroke-width="2" opacity="0" />
                     <circle class="pdash-chart-dot pdash-chart-dot--profit" cx="0" cy="0" r="3.6" fill="#0e9f6a" stroke="var(--polka-card)" stroke-width="2" opacity="0" />
@@ -210,9 +210,20 @@
     </div>
 
     <div class="pdash-syncbar">
-        <i class="mk-dot mk-dot--green"></i><span class="ok">Синхронизировано</span>
-        <span>· {{ $accountsCount }} {{ trans_choice('магазин|магазина|магазинов', $accountsCount) }} · Ozon и WB · {{ $updatedAt }}</span>
-        <a href="{{ url()->current() }}">Обновить</a>
+        <span class="pdash-syncbar-text">
+            <i class="mk-dot mk-dot--green"></i><span class="ok">Синхронизировано</span>
+            · {{ $accountsCount }} {{ trans_choice('магазин|магазина|магазинов', $accountsCount) }} · Ozon и WB · {{ $updatedAt }}
+        </span>
+        <span class="pdash-syncbar-right">
+            @if (in_array('ozon', $marketplaceCodes, true))
+                <span class="pfoot-badge pfoot-badge--ozon" title="Ozon">O</span>
+            @endif
+            @if (in_array('wildberries', $marketplaceCodes, true))
+                <span class="pfoot-badge pfoot-badge--wb" title="Wildberries">W</span>
+            @endif
+            <span class="pfoot-badge pfoot-badge--count" title="Магазинов">{{ $accountsCount }}</span>
+            <a href="{{ url()->current() }}">Обновить</a>
+        </span>
     </div>
 </div>
 

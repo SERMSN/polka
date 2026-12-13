@@ -86,6 +86,10 @@ final class Dashboard extends BaseDashboard
             'seller' => $seller,
             'userName' => (string) (auth()->user()?->name ?? ''),
             'today' => CarbonImmutable::now()->locale('ru')->translatedFormat('l, j F'),
+            'marketplaceCodes' => $seller
+                ? $seller->accounts()->with('marketplace')->get()
+                    ->pluck('marketplace.code')->filter()->unique()->values()->all()
+                : [],
             'trialEndsAt' => $seller?->trial_ends_at,
             'trialDaysLeft' => $seller?->trial_ends_at !== null
                 ? (int) now()->startOfDay()->diffInDays($seller->trial_ends_at->startOfDay(), false)
