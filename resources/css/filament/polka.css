@@ -2087,19 +2087,6 @@ body,
     padding-inline-end: 8px;
 }
 
-@media (min-width: 768px) {
-    .fi-ta-table thead .fi-ta-header-cell:first-child,
-    .fi-ta-table tbody .fi-ta-cell:first-child {
-        position: sticky;
-        left: 0;
-        z-index: 2;
-        background: var(--polka-card);
-    }
-
-    .fi-ta-table tbody tr:hover .fi-ta-cell:first-child {
-        background: color-mix(in srgb, var(--polka-card) 90%, var(--polka-paper));
-    }
-}
 
 /* Кнопка периода в шапке */
 button.pdash-tbtn {
