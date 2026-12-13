@@ -28,7 +28,7 @@ final class PlanSeeder extends Seeder
                 'description' => 'Для селлера с несколькими магазинами и командой.',
                 'price_monthly' => 399_000,
                 'price_yearly' => 3_830_400,
-                'limits' => ['skus' => 3_000, 'accounts' => 3, 'users' => 10, 'exports_per_month' => 100],
+                'limits' => ['skus' => 3_000, 'accounts' => 5, 'users' => 10, 'exports_per_month' => 100],
                 'features' => ['dashboard', 'products', 'orders', 'stocks', 'finance', 'dark_mode', 'team', 'exports'],
                 'sort_order' => 20,
             ],

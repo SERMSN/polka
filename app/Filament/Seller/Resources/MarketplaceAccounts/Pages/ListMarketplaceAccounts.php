@@ -8,6 +8,7 @@ use App\Filament\Seller\Resources\MarketplaceAccounts\MarketplaceAccountResource
 use App\Models\Marketplace;
 use App\Models\MarketplaceAccount;
 use App\Models\Seller;
+use App\Services\Billing\PlanLimits;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
@@ -51,6 +52,22 @@ final class ListMarketplaceAccounts extends ListRecords
 
                     if (! $seller) {
                         Notification::make()->title('Кабинет не найден')->danger()->send();
+
+                        return;
+                    }
+
+                    $limits = app(PlanLimits::class);
+
+                    if (! $limits->canAdd($seller, 'accounts')) {
+                        Notification::make()
+                            ->title('Достигнут лимит магазинов')
+                            ->body(sprintf(
+                                'На тарифе «%s» доступно %d. Смените тариф в разделе «Подписка».',
+                                $limits->plan($seller)?->name ?? 'текущем',
+                                $limits->limits($seller)['accounts'],
+                            ))
+                            ->danger()
+                            ->send();
 
                         return;
                     }
@@ -109,6 +126,22 @@ final class ListMarketplaceAccounts extends ListRecords
 
                     if (! $seller) {
                         Notification::make()->title('Кабинет не найден')->danger()->send();
+
+                        return;
+                    }
+
+                    $limits = app(PlanLimits::class);
+
+                    if (! $limits->canAdd($seller, 'accounts')) {
+                        Notification::make()
+                            ->title('Достигнут лимит магазинов')
+                            ->body(sprintf(
+                                'На тарифе «%s» доступно %d. Смените тариф в разделе «Подписка».',
+                                $limits->plan($seller)?->name ?? 'текущем',
+                                $limits->limits($seller)['accounts'],
+                            ))
+                            ->danger()
+                            ->send();
 
                         return;
                     }

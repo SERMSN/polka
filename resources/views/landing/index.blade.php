@@ -300,8 +300,8 @@
                         <div class="yearly">или {{ $formatMoney($plan->price_yearly) }} при оплате за год</div>
                         <ul>
                             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>{{ number_format($plan->limit('skus'), 0, ',', ' ') }} SKU</li>
-                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>{{ $plan->limit('accounts') }} магазина</li>
-                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>{{ $plan->limit('users') }} пользователя</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>{{ $plan->limit('accounts') }} {{ trans_choice('магазин|магазина|магазинов', $plan->limit('accounts')) }}</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>{{ $plan->limit('users') }} {{ trans_choice('пользователь|пользователя|пользователей', $plan->limit('users')) }}</li>
                             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Аналитика, юнит-экономика, алерты</li>
                             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Тёмная тема и экспорт CSV</li>
                         </ul>
