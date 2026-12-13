@@ -69,6 +69,7 @@ final class SellerPanelProvider extends PanelProvider
             ->maxContentWidth(Width::Full)
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
+            ->renderHook(PanelsRenderHook::HEAD_START, fn (): View => view('filament.sidebar.collapsed-boot'))
             ->renderHook(PanelsRenderHook::SIDEBAR_START, fn (): View => view('filament.sidebar.brand'))
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): View => view('filament.topbar.breadcrumbs'))
             ->userMenuItems([

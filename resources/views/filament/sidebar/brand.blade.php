@@ -10,7 +10,14 @@
 
 <script>
     (() => {
-        const markReady = () => document.documentElement.classList.add('pdash-nav-ready');
+        const markReady = () => {
+            if (document.documentElement.classList.contains('pdash-nav-collapsed-pre')) {
+                document.body.classList.add('pdash-nav-collapsed');
+                document.documentElement.classList.remove('pdash-nav-collapsed-pre');
+            }
+
+            document.documentElement.classList.add('pdash-nav-ready');
+        };
 
         if (window.Alpine) {
             markReady();

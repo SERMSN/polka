@@ -3668,3 +3668,44 @@ body.pdash-nav-collapsed .fi-sidebar-item-btn {
         margin-inline-start: 236px !important;
     }
 }
+
+/* Если меню было свёрнуто — не показываем развёрнутым при загрузке */
+@media (min-width: 1024px) {
+    html.pdash-nav-collapsed-pre .fi-sidebar.fi-main-sidebar {
+        display: flex !important;
+        width: 63px !important;
+        padding: 20px 8px 16px !important;
+    }
+
+    html.pdash-nav-collapsed-pre .fi-topbar,
+    html.pdash-nav-collapsed-pre .fi-main {
+        width: calc(100% - 63px) !important;
+        margin-inline-start: 63px !important;
+    }
+
+    html.pdash-nav-collapsed-pre .fi-sidebar-item-label,
+    html.pdash-nav-collapsed-pre .fi-sidebar-group-label,
+    html.pdash-nav-collapsed-pre .pdash-side-brand .name,
+    html.pdash-nav-collapsed-pre .fi-sidebar-item-badge-ctn,
+    html.pdash-nav-collapsed-pre .fi-tenant-menu {
+        display: none !important;
+    }
+
+    html.pdash-nav-collapsed-pre .pdash-side-brand {
+        justify-content: center;
+        margin-inline: 0;
+    }
+
+    html.pdash-nav-collapsed-pre .fi-sidebar-nav-groups,
+    html.pdash-nav-collapsed-pre .fi-sidebar-item,
+    html.pdash-nav-collapsed-pre .fi-sidebar-item-btn {
+        width: 47px !important;
+        max-width: 47px !important;
+        margin-inline: auto !important;
+    }
+
+    html.pdash-nav-collapsed-pre .fi-sidebar-item-btn {
+        justify-content: center !important;
+        padding-inline: 0 !important;
+    }
+}
