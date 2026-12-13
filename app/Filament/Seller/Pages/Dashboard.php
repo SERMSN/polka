@@ -84,6 +84,8 @@ final class Dashboard extends BaseDashboard
 
         return [
             'seller' => $seller,
+            'userName' => (string) (auth()->user()?->name ?? ''),
+            'today' => CarbonImmutable::now()->locale('ru')->translatedFormat('l, j F'),
             'trialEndsAt' => $seller?->trial_ends_at,
             'trialDaysLeft' => $seller?->trial_ends_at !== null
                 ? (int) now()->startOfDay()->diffInDays($seller->trial_ends_at->startOfDay(), false)

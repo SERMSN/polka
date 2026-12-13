@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Seller\Pages;
 
 use App\Models\Review;
+use App\Support\Ui\MarketplaceDot;
 use App\Models\Seller;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
@@ -64,13 +65,16 @@ final class ReviewsPage extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(Review::query()->with(['product', 'account']))
+            ->query(Review::query()->with(['product', 'account.marketplace']))
             ->columns([
                 TextColumn::make('product.name')
                     ->label('Товар')
                     ->searchable()
                     ->limit(40)
-                    ->description(fn (Review $review): string => (string) $review->product?->external_sku),
+                    ->description(fn (Review $review) => MarketplaceDot::html(
+                        $review->account?->marketplace?->code,
+                        ($review->account?->marketplace?->name ?? '—').' · '.(string) $review->product?->external_sku,
+                    )),
                 TextColumn::make('rating')
                     ->label('Оценка')
                     ->badge()

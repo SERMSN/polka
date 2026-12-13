@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Seller;
 use App\Services\Catalog\CardQuality;
 use App\Support\Navigation\PolkaIcons;
+use App\Support\Ui\MarketplaceDot;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -55,7 +56,10 @@ final class ProductCardsPage extends Page implements HasTable
                     ->label('Товар')
                     ->searchable()
                     ->limit(45)
-                    ->description(fn (Product $product): string => (string) $product->external_sku),
+                    ->description(fn (Product $product) => MarketplaceDot::html(
+                        $product->marketplace?->code,
+                        ($product->marketplace?->name ?? '—').' · '.(string) $product->external_sku,
+                    )),
                 TextColumn::make('percent')
                     ->label('Заполненность')
                     ->alignCenter()

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Seller\Pages;
 
 use App\Models\Product;
+use App\Support\Ui\MarketplaceDot;
 use App\Support\Filters\PeriodFilter;
 use App\Support\Money\Money;
 use App\Support\Navigation\PolkaIcons;
@@ -49,7 +50,10 @@ final class PricesPage extends Page implements HasTable
                 TextColumn::make('name')
                     ->label('Товар')
                     ->searchable()
-                    ->description(fn (Product $product): string => (string) $product->external_sku),
+                    ->description(fn (Product $product) => MarketplaceDot::html(
+                        $product->marketplace?->code,
+                        ($product->marketplace?->name ?? '—').' · '.(string) $product->external_sku,
+                    )),
                 TextColumn::make('price')
                     ->label('Сейчас')
                     ->alignEnd()

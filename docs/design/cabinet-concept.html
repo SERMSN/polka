@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Полка — концепт кабинета селлера</title>
+<style>
+:root {
+  --paper: #f6f5f2;
+  --card: #ffffff;
+  --line: #e9e6df;
+  --line-soft: #f0eee8;
+  --ink: #14161a;
+  --ink2: #4f545d;
+  --muted: #8b9099;
+  --faint: #b3b7bd;
+  --indigo: #4f46e5;
+  --indigo-soft: #eef0ff;
+  --green: #0e9f6a;
+  --green-soft: #e7f7f0;
+  --red: #d64545;
+  --red-soft: #fdeeee;
+  --amber: #c47b00;
+  --amber-soft: #fdf3e2;
+  --ozon: #005bff;
+  --wb: #cb11ab;
+  --shadow-s: 0 1px 2px rgba(20,22,26,.04);
+  --shadow-m: 0 10px 30px -18px rgba(20,22,26,.18);
+  --radius: 16px;
+  --font: Inter, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: #d9d7d2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.canvas { display: flex; flex-direction: column; gap: 40px; align-items: center; padding: 40px 0 80px; }
+
+.artboard {
+  width: 1440px;
+  background: var(--paper);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 40px 80px -40px rgba(0,0,0,.45);
+  position: relative;
+}
+
+/* ---------- app shell ---------- */
+.app { display: flex; min-height: 950px; }
+
+.side {
+  width: 236px;
+  flex-shrink: 0;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  padding: 22px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; }
+.brand-mark {
+  width: 32px; height: 32px; border-radius: 9px; background: var(--ink);
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px;
+}
+.brand-name { font-size: 17px; font-weight: 700; letter-spacing: -.03em; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  height: 38px; padding: 0 10px; border-radius: 10px;
+  color: var(--ink2); font-size: 13.5px; font-weight: 500;
+  text-decoration: none;
+}
+.nav-item svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; opacity: .85; }
+.nav-item.active { background: var(--indigo-soft); color: var(--indigo); font-weight: 600; }
+.nav-item .count {
+  margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--red); color: #fff;
+  font-size: 10.5px; font-weight: 700; display: grid; place-items: center;
+}
+.nav-group {
+  margin: 18px 10px 6px; color: var(--faint);
+  font-size: 10px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase;
+}
+.side-foot { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--line); }
+.side-foot .dots { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* ---------- topbar ---------- */
+.topbar {
+  height: 64px; padding: 0 28px;
+  display: flex; align-items: center; gap: 18px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 88%, #fff);
+}
+.crumbs { color: var(--muted); font-size: 12.5px; }
+.crumbs b { color: var(--ink); font-weight: 600; }
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+.seg {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--card);
+}
+.seg a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 8px;
+  font-size: 12px; font-weight: 550; color: var(--ink2); text-decoration: none;
+}
+.seg a.on { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-s); }
+.chip-period {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 34px; padding: 0 12px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--card);
+  font-size: 12px; font-weight: 550; color: var(--ink2);
+}
+.top-ico {
+  width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--card); display: grid; place-items: center; color: var(--ink2); position: relative;
+}
+.top-ico .bdg {
+  position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px;
+  border-radius: 8px; background: var(--red); color: #fff; font-size: 9.5px; font-weight: 700;
+  display: grid; place-items: center; padding: 0 4px; border: 2px solid var(--paper);
+}
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff;
+  display: grid; place-items: center; font-size: 12px; font-weight: 650;
+}
+
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot--ozon { background: var(--ozon); }
+.dot--wb { background: var(--wb); }
+.dot--gray { background: #a8adb5; }
+.dot--green { background: var(--green); }
+.dot--red { background: var(--red); }
+.dot--amber { background: #e0a020; }
+
+/* ---------- content ---------- */
+.content { padding: 26px 30px 22px; display: flex; flex-direction: column; gap: 18px; }
+
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.eyebrow { color: var(--muted); font-size: 10.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
+.page-head h1 { margin: 6px 0 4px; font-size: 27px; font-weight: 680; letter-spacing: -.035em; }
+.page-head .sub { margin: 0; color: var(--muted); font-size: 13px; }
+.head-actions { display: flex; gap: 8px; padding-top: 8px; }
+
+.btn {
+  height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent;
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.ghost { background: var(--card); border-color: var(--line); color: var(--ink2); }
+.btn.indigo { background: var(--indigo); color: #fff; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-s);
+}
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi { padding: 16px 18px 14px; position: relative; overflow: hidden; }
+.kpi .lbl { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.kpi .val { margin-top: 8px; font-size: 25px; font-weight: 680; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.kpi .val small { font-size: 13px; font-weight: 550; color: var(--muted); margin-left: 3px; }
+.kpi .foot { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+.delta { font-size: 11px; font-weight: 650; padding: 2px 6px; border-radius: 6px; }
+.delta.up { color: var(--green); background: var(--green-soft); }
+.delta.down { color: var(--red); background: var(--red-soft); }
+.kpi .note { color: var(--faint); font-size: 10.5px; }
+.kpi-accent { background: linear-gradient(180deg, #f4f3ff 0%, #fff 62%); border-color: #dedcfb; }
+.kpi-accent .val { color: var(--indigo); }
+.kpi .spark { position: absolute; right: 14px; bottom: 12px; width: 74px; height: 26px; opacity: .9; }
+
+/* chart */
+.grid-main { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 12px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px 0; }
+.card-title { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+.card-sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.mini-seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--paper); border: 1px solid var(--line); }
+.mini-seg span { padding: 4px 9px; font-size: 11px; font-weight: 600; color: var(--muted); border-radius: 7px; }
+.mini-seg span.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow-s); }
+.chart-wrap { padding: 8px 12px 14px; }
+.chart-wrap svg { display: block; width: 100%; height: auto; }
+
+/* attention */
+.attention { padding-bottom: 8px; }
+.attention .card-head { padding-bottom: 8px; }
+.count-pill { font-size: 10.5px; font-weight: 700; color: var(--red); background: var(--red-soft); padding: 2px 7px; border-radius: 8px; }
+.att-item { display: flex; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line-soft); align-items: flex-start; }
+.att-item:first-of-type { border-top: 0; }
+.att-dot { margin-top: 5px; }
+.att-body { min-width: 0; }
+.att-title { font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; }
+.att-meta { margin-top: 2px; color: var(--muted); font-size: 11px; display: flex; align-items: center; gap: 6px; }
+.att-link { margin-top: 6px; color: var(--indigo); font-size: 11px; font-weight: 600; text-decoration: none; }
+.att-foot { padding: 10px 18px 6px; border-top: 1px solid var(--line-soft); }
+.att-foot a { color: var(--ink2); font-size: 11.5px; font-weight: 600; text-decoration: none; }
+
+/* tables */
+.grid-bottom { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 12px; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th {
+  text-align: left; padding: 10px 18px; color: var(--faint);
+  font-size: 10px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase;
+  border-bottom: 1px solid var(--line-soft);
+}
+.tbl th.r, .tbl td.r { text-align: right; }
+.tbl td { padding: 11px 18px; border-bottom: 1px solid var(--line-soft); font-size: 12.5px; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl tr:hover td { background: #fbfaf8; }
+.pname { font-weight: 600; letter-spacing: -.01em; }
+.pmeta { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; margin-top: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+.mbar { display: inline-flex; align-items: center; gap: 8px; }
+.mbar i { display: block; width: 54px; height: 5px; border-radius: 3px; background: var(--line-soft); overflow: hidden; }
+.mbar i b { display: block; height: 100%; border-radius: 3px; background: var(--green); }
+.mbar span { font-size: 11.5px; font-weight: 600; color: var(--ink2); }
+
+/* structure */
+.donut-wrap { display: flex; align-items: center; gap: 14px; padding: 14px 18px 18px; }
+.donut-wrap svg { width: 132px; height: 132px; flex: none; }
+.legend { display: flex; flex-direction: column; gap: 9px; flex: 1; min-width: 0; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+.legend-row .nm { color: var(--ink2); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend-row .pc { color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend-row .vl { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* sync bar */
+.syncbar {
+  margin-top: auto; padding: 12px 30px;
+  display: flex; align-items: center; gap: 8px;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px;
+}
+.syncbar .ok { color: var(--green); font-weight: 600; }
+.syncbar a { margin-left: auto; color: var(--ink2); font-weight: 600; text-decoration: none; }
+
+/* ============ lists artboard ============ */
+.art-title { padding: 26px 30px 0; display: flex; align-items: flex-end; justify-content: space-between; }
+.art-title h2 { margin: 0; font-size: 22px; letter-spacing: -.03em; }
+.art-title p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+.filters { display: flex; align-items: center; gap: 8px; padding: 16px 30px 0; }
+.fchip {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card);
+  color: var(--ink2); font-size: 12px; font-weight: 550;
+}
+.fchip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.fchip.on .dot--ozon { background: #6ea8ff; }
+.fchip.on .dot--wb { background: #f07bdc; }
+.fchip .cnt { color: var(--faint); font-size: 10.5px; }
+.fchip.on .cnt { color: rgba(255,255,255,.6); }
+
+.panel { margin: 14px 30px 0; }
+.panel .card-head { padding: 14px 18px 6px; }
+.panel table { margin-top: 2px; }
+
+.row-actions { display: flex; gap: 4px; justify-content: flex-end; opacity: 0; }
+tr:hover .row-actions { opacity: 1; }
+.icon-btn {
+  width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--card); color: var(--muted); display: grid; place-items: center; font-size: 12px;
+}
+
+/* alert rows */
+.alert-row { display: flex; align-items: flex-start; gap: 12px; padding: 13px 18px; border-top: 1px solid var(--line-soft); }
+.alert-row:first-of-type { border-top: 0; }
+.alert-title { font-size: 12.5px; font-weight: 600; }
+.alert-meta { margin-top: 3px; color: var(--muted); font-size: 11px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 600; }
+.pill.gray { background: #f2f1ee; color: var(--ink2); }
+.pill.red { background: var(--red-soft); color: var(--red); }
+.pill.amber { background: var(--amber-soft); color: var(--amber); }
+.pill.green { background: var(--green-soft); color: var(--green); }
+.pill.indigo { background: var(--indigo-soft); color: var(--indigo); }
+
+/* ============ unit economics ============ */
+.ue-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 18px 30px 0; }
+.ue-kpi { padding: 13px 15px; }
+.ue-kpi .lbl { color: var(--muted); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.ue-kpi .val { margin-top: 6px; font-size: 19px; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ue-kpi .val.green { color: var(--green); }
+
+.comp-card { margin: 14px 30px 0; padding: 18px; }
+.comp-head { display: flex; align-items: baseline; justify-content: space-between; }
+.comp-head .t { font-size: 14px; font-weight: 650; }
+.comp-head .sum { font-size: 18px; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.comp-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin: 14px 0 16px; }
+.comp-bar i { display: block; height: 100%; }
+.comp-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; }
+.comp-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.comp-row .nm { flex: 1; color: var(--ink2); }
+.comp-row .pc { width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.comp-row .vl { width: 110px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.comp-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 12.5px; color: var(--ink2); }
+.comp-foot b { color: var(--green); font-size: 16px; letter-spacing: -.02em; }
+
+.scenarios { display: flex; gap: 8px; padding: 14px 30px 0; align-items: center; }
+.scenarios .lbl { color: var(--muted); font-size: 11.5px; margin-right: 4px; }
+.scn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 12px; font-weight: 550; color: var(--ink2); }
+.scn b { color: var(--ink); font-weight: 650; }
+
+/* components */
+.comps { margin: 14px 30px 30px; padding: 18px 20px; }
+.comps-grid { display: grid; grid-template-columns: 1.15fr 1.25fr 1fr 1.2fr; gap: 28px; }
+.comp-col { min-width: 0; }
+.comp-col .cap { color: var(--faint); font-size: 10px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+.swatch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.swatch-row .lbl { font-size: 11.5px; color: var(--ink2); }
+
+.empty {
+  padding: 16px; text-align: left;
+  border: 1px dashed var(--line); border-radius: 14px; background: #fdfcfa;
+}
+.empty .t { font-size: 12.5px; font-weight: 650; }
+.empty .d { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+/* ============ mobile ============ */
+.mobile-stage { width: 1440px; display: flex; justify-content: center; padding: 30px 0 50px; background: transparent; }
+.phone {
+  width: 390px; height: 844px; border-radius: 44px; background: var(--paper);
+  border: 10px solid #101216; overflow: hidden; position: relative;
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.5);
+}
+.p-status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 10.5px; color: var(--ink2); font-weight: 600; }
+.p-top { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; }
+.p-top .brand-mini { width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+.p-top .nm { font-weight: 700; font-size: 14px; letter-spacing: -.02em; }
+.p-top .av { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 10px; display: grid; place-items: center; }
+.p-chips { display: flex; gap: 6px; padding: 0 16px 12px; overflow: hidden; }
+.p-chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); font-size: 11px; font-weight: 550; color: var(--ink2); }
+.p-chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.p-chip .dot { width: 6px; height: 6px; }
+.p-content { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.p-h1 { font-size: 20px; font-weight: 680; letter-spacing: -.03em; margin: 2px 0 0; }
+.p-sub { color: var(--muted); font-size: 11px; margin: 0 0 2px; }
+.p-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.p-kpi { padding: 12px; }
+.p-kpi .l { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+.p-kpi .v { margin-top: 5px; font-size: 18px; font-weight: 680; letter-spacing: -.03em; }
+.p-kpi .d { margin-top: 3px; font-size: 10px; font-weight: 650; color: var(--green); }
+.p-card-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 4px; }
+.p-card-h .t { font-size: 12px; font-weight: 650; }
+.p-att { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; border-top: 1px solid var(--line-soft); }
+.p-att .tt { font-size: 11px; font-weight: 600; }
+.p-att .mm { color: var(--muted); font-size: 10px; margin-top: 2px; }
+.p-tabbar { position: absolute; bottom: 0; left: 0; right: 0; height: 62px; background: var(--card); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-around; padding-bottom: 6px; }
+.p-tab { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 9px; font-weight: 550; }
+.p-tab.on { color: var(--indigo); }
+.p-tab i { width: 18px; height: 18px; border-radius: 6px; background: currentColor; opacity: .16; display: block; }
+.p-status-icons { display: inline-flex; align-items: center; gap: 5px; }
+.p-status-icons i { display: block; background: var(--ink2); border-radius: 1px; }
+.p-status-icons i:nth-child(1) { width: 9px; height: 9px; border-radius: 50%; }
+.p-status-icons i:nth-child(2) { width: 12px; height: 8px; }
+.p-status-icons i:nth-child(3) { width: 16px; height: 8px; border-radius: 2px; }
+.p-tab.on i { opacity: 1; }
+
+.label-note { width: 1440px; padding: 0 30px 34px; color: #6f747c; font-size: 12px; }
+.label-note b { color: #2b2f35; }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- ================= ARTBOARD 1: DASHBOARD ================= -->
+  <section class="artboard" id="dash">
+    <div class="app">
+      <aside class="side" id="side"></aside>
+      <div class="main">
+        <div class="topbar">
+          <div class="crumbs">Кабинет&nbsp;&nbsp;/&nbsp;&nbsp;<b>Обзор</b></div>
+          <div class="top-right">
+            <div class="seg">
+              <a class="on" href="#">Все</a>
+              <a href="#"><i class="dot dot--ozon"></i>Ozon</a>
+              <a href="#"><i class="dot dot--wb"></i>WB</a>
+            </div>
+            <div class="chip-period">1 месяц ▾</div>
+            <div class="top-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="bdg">3</span></div>
+            <div class="avatar">АС</div>
+          </div>
+        </div>
+
+        <div class="content">
+          <header class="page-head">
+            <div>
+              <div class="eyebrow">СРЕДА, 13 ДЕКАБРЯ</div>
+              <h1>Добрый день, Алексей</h1>
+              <p class="sub">5 магазинов · Ozon и WB · синхронизация 12 минут назад</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn ghost">Отчёты</button>
+              <button class="btn primary">＋ Магазин</button>
+            </div>
+          </header>
+
+          <div class="kpis" id="kpis"></div>
+
+          <div class="grid-main">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Выручка и прибыль</div>
+                  <div class="card-sub">по дням, 1 месяц</div>
+                </div>
+                <div class="mini-seg"><span class="on">Выручка</span><span>Прибыль</span></div>
+              </div>
+              <div class="chart-wrap" id="chart"></div>
+            </section>
+
+            <aside class="card attention">
+              <div class="card-head">
+                <div class="card-title">Требует внимания <span class="count-pill">3</span></div>
+                <a class="att-foot" style="border:0;padding:0" href="#">Все →</a>
+              </div>
+              <div class="att-item">
+                <i class="dot dot--red att-dot"></i>
+                <div class="att-body">
+                  <div class="att-title">3 товара закончатся за 2 дня</div>
+                  <div class="att-meta"><i class="dot dot--ozon"></i>Ozon · Хоругвино</div>
+                  <a class="att-link" href="#">Открыть остатки</a>
+                </div>
+              </div>
+              <div class="att-item">
+                <i class="dot dot--amber att-dot"></i>
+                <div class="att-body">
+                  <div class="att-title">8 отзывов без ответа</div>
+                  <div class="att-meta"><i class="dot dot--wb"></i>WB · Коледино · старше 3 дней</div>
+                  <a class="att-link" href="#">Ответить</a>
+                </div>
+              </div>
+              <div class="att-item">
+                <i class="dot dot--amber att-dot"></i>
+                <div class="att-body">
+                  <div class="att-title">ДРР «Светильники» вырос до 18%</div>
+                  <div class="att-meta"><i class="dot dot--ozon"></i>Ozon · кампания #4412</div>
+                  <a class="att-link" href="#">Разобрать рекламу</a>
+                </div>
+              </div>
+              <div class="att-foot"><a href="#">Все алерты →</a></div>
+            </aside>
+          </div>
+
+          <div class="grid-bottom">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Топ товаров</div>
+                  <div class="card-sub">1 месяц · 4 из 1 248 SKU</div>
+                </div>
+                <a class="att-link" style="margin:0" href="#">Все товары →</a>
+              </div>
+              <table class="tbl" id="top-products"></table>
+            </section>
+
+            <aside class="card">
+              <div class="card-head">
+                <div class="card-title">Структура выручки</div>
+                <div class="card-sub">1 месяц</div>
+              </div>
+              <div class="donut-wrap" id="donut"></div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="syncbar">
+          <i class="dot dot--green"></i><span class="ok">Синхронизировано</span>
+          <span>· 5 магазинов · Ozon и WB · 12 минут назад</span>
+          <a href="#">Обновить</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ARTBOARD 2: LISTS ================= -->
+  <section class="artboard" id="lists">
+    <div class="art-title">
+      <div>
+        <div class="eyebrow">КАБИНЕТ / ТОВАРЫ</div>
+        <h2>Товары</h2>
+        <p>1 248 SKU · Ozon и WB · маркетплейс отмечен цветной точкой</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn ghost">Экспорт</button>
+        <button class="btn primary">＋ Товар</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <span class="fchip on">Все <span class="cnt">1 248</span></span>
+      <span class="fchip"><i class="dot dot--ozon"></i>Ozon <span class="cnt">842</span></span>
+      <span class="fchip"><i class="dot dot--wb"></i>WB <span class="cnt">406</span></span>
+      <span class="fchip"><i class="dot dot--red"></i>Проблемные <span class="cnt">27</span></span>
+      <span class="fchip">Без фото <span class="cnt">63</span></span>
+    </div>
+
+    <div class="panel card">
+      <div class="card-head">
+        <div class="card-title">Список</div>
+        <div class="card-sub" style="margin-left:auto">Сортировка: по выручке ▾</div>
+      </div>
+      <table class="tbl" id="products-table"></table>
+    </div>
+
+    <div class="panel card" style="margin-bottom:26px">
+      <div class="card-head">
+        <div class="card-title">Алерты</div>
+        <div class="card-sub" style="margin-left:auto">Открытых: 8</div>
+      </div>
+      <div id="alerts-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= ARTBOARD 3: UNIT ECONOMICS ================= -->
+  <section class="artboard" id="ue">
+    <div class="art-title">
+      <div>
+        <div class="eyebrow">ИНСТРУМЕНТЫ / ЮНИТ-ЭКОНОМИКА</div>
+        <h2>Юнит-экономика</h2>
+        <p>Из чего состоит цена и где прячется прибыль</p>
+      </div>
+      <div class="head-actions"><div class="chip-period">1 месяц ▾</div></div>
+    </div>
+
+    <div class="ue-kpis" id="ue-kpis"></div>
+
+    <div class="card comp-card">
+      <div class="comp-head">
+        <div class="t">Из чего состоит цена</div>
+        <div class="sum">3 148 165 ₽</div>
+      </div>
+      <div class="comp-bar" id="comp-bar"></div>
+      <div class="comp-legend" id="comp-legend"></div>
+      <div class="comp-foot"><span>Прибыль за период</span><b>511 550 ₽</b></div>
+    </div>
+
+    <div class="scenarios">
+      <span class="lbl">Сценарии:</span>
+      <span class="scn">ДРР <b>5%</b> · прибыль <b>+38 000 ₽</b></span>
+      <span class="scn">Цена <b>+5%</b> · маржа <b>+1,8 п.п.</b></span>
+      <span class="scn">Цена <b>−7%</b> · объём <b>+12%</b></span>
+      <span class="scn">Логистика <b>−10%</b> · прибыль <b>+24 000 ₽</b></span>
+    </div>
+
+    <div class="card comps">
+      <div class="comps-grid">
+        <div class="comp-col">
+          <div class="cap">Маркетплейсы</div>
+          <div class="swatch-row"><i class="dot dot--ozon"></i><span class="lbl">Ozon</span><i class="dot dot--wb" style="margin-left:14px"></i><span class="lbl">Wildberries</span><i class="dot dot--gray" style="margin-left:14px"></i><span class="lbl">Все каналы</span></div>
+        </div>
+        <div class="comp-col">
+          <div class="cap">Статусы</div>
+          <div class="swatch-row">
+            <span class="pill green">Хорошо</span>
+            <span class="pill amber">Средне</span>
+            <span class="pill red">Плохо</span>
+            <span class="pill gray">Не заполнено</span>
+            <span class="pill indigo">В работе</span>
+          </div>
+        </div>
+        <div class="comp-col">
+          <div class="cap">Кнопки</div>
+          <div class="swatch-row">
+            <button class="btn primary">Основная</button>
+            <button class="btn ghost">Вторичная</button>
+            <button class="btn" style="background:transparent;color:var(--indigo);border-color:transparent;padding:0">Ссылка →</button>
+          </div>
+        </div>
+        <div class="comp-col">
+          <div class="cap">Пустое состояние</div>
+          <div class="empty">
+            <div class="t">Пока нет данных</div>
+            <div class="d">Подключите магазин Ozon или WB — метрики появятся после первой синхронизации.</div>
+            <button class="btn primary" style="margin-top:10px">Подключить магазин</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ARTBOARD 4: MOBILE ================= -->
+  <section class="artboard" id="mobile">
+    <div class="mobile-stage">
+      <div class="phone">
+        <div class="p-status"><span>9:41</span><span class="p-status-icons"><i></i><i></i><i></i></span></div>
+        <div class="p-top">
+          <div class="brand-mini">п</div>
+          <div class="nm">полка.</div>
+          <div class="av">АС</div>
+        </div>
+        <div class="p-chips">
+          <span class="p-chip on">Все</span>
+          <span class="p-chip"><i class="dot dot--ozon"></i>Ozon</span>
+          <span class="p-chip"><i class="dot dot--wb"></i>WB</span>
+        </div>
+        <div class="p-content">
+          <div>
+            <p class="p-sub">СРЕДА, 13 ДЕКАБРЯ</p>
+            <h1 class="p-h1">Добрый день, Алексей</h1>
+            <p class="p-sub">5 магазинов · 12 минут назад</p>
+          </div>
+          <div class="p-kpis">
+            <div class="card p-kpi"><div class="l">Выручка</div><div class="v">4,45 млн ₽</div><div class="d">+12,4%</div></div>
+            <div class="card p-kpi"><div class="l">Чистая прибыль</div><div class="v" style="color:var(--indigo)">770 642 ₽</div><div class="d">+4,1%</div></div>
+            <div class="card p-kpi"><div class="l">Заказы</div><div class="v">3 521</div><div class="d" style="color:var(--red)">−0,3%</div></div>
+            <div class="card p-kpi"><div class="l">Маржа</div><div class="v">18,2%</div><div class="d">+0,8 п.п.</div></div>
+          </div>
+          <div class="card">
+            <div class="p-card-h"><span class="t">Выручка</span><span style="font-size:10px;color:var(--muted)">1 месяц ▾</span></div>
+            <div style="padding:0 10px 10px">
+              <svg viewBox="0 0 330 110" style="display:block;width:100%">
+                <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4f46e5" stop-opacity=".18"/><stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/></linearGradient></defs>
+                <path d="M4 92 C40 70 60 80 92 62 S150 40 186 48 S250 22 286 30 S316 18 326 14 L326 102 L4 102 Z" fill="url(#mg)"/>
+                <path d="M4 92 C40 70 60 80 92 62 S150 40 186 48 S250 22 286 30 S316 18 326 14" fill="none" stroke="#4f46e5" stroke-width="2"/>
+                <path d="M4 100 C50 96 80 98 120 92 S190 86 230 90 S300 80 326 84" fill="none" stroke="#0e9f6a" stroke-width="1.6" stroke-dasharray="3 3"/>
+              </svg>
+            </div>
+          </div>
+          <div class="card">
+            <div class="p-card-h"><span class="t">Требует внимания</span><span class="count-pill">3</span></div>
+            <div class="p-att"><i class="dot dot--red" style="margin-top:4px"></i><div><div class="tt">3 товара закончатся за 2 дня</div><div class="mm">Ozon · Хоругвино</div></div></div>
+            <div class="p-att"><i class="dot dot--amber" style="margin-top:4px"></i><div><div class="tt">8 отзывов без ответа</div><div class="mm">WB · Коледино</div></div></div>
+            <div class="p-att"><i class="dot dot--amber" style="margin-top:4px"></i><div><div class="tt">ДРР кампании вырос до 18%</div><div class="mm">Ozon · #4412</div></div></div>
+          </div>
+          <div class="card">
+            <div class="p-card-h"><span class="t">Топ товаров</span><a class="att-link" style="margin:0" href="#">Все →</a></div>
+            <div class="p-att"><i class="dot dot--ozon" style="margin-top:5px"></i><div style="flex:1"><div class="tt">Контейнер для хранения</div><div class="mm">Ozon · Основной · 412 400 ₽</div></div><span style="font-size:10px;font-weight:600;color:var(--green)">31,2%</span></div>
+            <div class="p-att"><i class="dot dot--wb" style="margin-top:5px"></i><div style="flex:1"><div class="tt">Коврик для ванной</div><div class="mm">WB · Основной · 388 200 ₽</div></div><span style="font-size:10px;font-weight:600;color:var(--green)">23,6%</span></div>
+          </div>
+        </div>
+        <div class="p-tabbar">
+          <div class="p-tab on"><i></i>Обзор</div>
+          <div class="p-tab"><i></i>Товары</div>
+          <div class="p-tab"><i></i>Алерты</div>
+          <div class="p-tab"><i></i>Ещё</div>
+        </div>
+      </div>
+    </div>
+    <div class="label-note"><b>Мобильный эскиз:</b> те же KPI и «Требует внимания», marketplace-точки в чипах и списках, нижняя навигация из 4 пунктов.</div>
+  </section>
+
+  <div class="label-note" style="width:1440px;background:transparent">
+    <b>Эскиз, не реализация.</b> Палитра и типографика — текущие токены «Полки». Иконки — условные, для оценки сетки и иерархии.
+  </div>
+</div>
+
+<script>
+const icon = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+
+const icons = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>',
+  megaphone: '<path d="M3 11l14-6v14L3 13z"/><path d="M7 13v5a2 2 0 002 2h1"/>',
+  bars: '<path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/>',
+  tag: '<path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8" cy="8" r="1"/>',
+  chat: '<path d="M21 12a8 8 0 01-8 8H7l-4 3 1.5-5A8 8 0 1121 12z"/>',
+  bell: '<path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  cards: '<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 012 2v11"/>',
+  file: '<path d="M6 2h8l4 4v14a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z"/><path d="M14 2v5h5"/>',
+  sync: '<path d="M4 12a8 8 0 0113-6"/><path d="M20 12a8 8 0 01-13 6"/><path d="M17 2v4h4M7 22v-4H3"/>',
+  scales: '<path d="M12 3v18M5 7h14M7 7l-3 6h6L7 7zM17 7l-3 6h6l-3-6z"/>',
+  hook: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.4.3.5.8.5 1.3V16h6v-.8c0-.5.1-1 .5-1.3A6 6 0 0012 3z"/>',
+};
+
+const nav = [
+  ['Обзор', 'grid', true], ['Товары', 'box'], ['Реклама', 'megaphone'], ['Остатки', 'bars'],
+  ['Цены', 'tag'], ['Отзывы', 'chat', false, '8'], ['Алерты', 'bell', false, '8'], ['Финансы', 'wallet'],
+  ['Подписка', 'card'], ['Настройки', 'gear'],
+];
+const tools = [['Юнит-экономика', 'calc'], ['Карточки', 'cards'], ['Отчёты', 'file'], ['Синхронизации', 'sync'], ['Сверки', 'scales'], ['Webhooks', 'hook', false, '1']];
+
+document.getElementById('side').innerHTML = `
+  <div class="brand"><div class="brand-mark">п</div><div class="brand-name">полка.</div></div>
+  <nav class="nav">
+    ${nav.map(([n, i, a, c]) => `<a class="nav-item ${a ? 'active' : ''}" href="#">${icon(icons[i])}<span>${n}</span>${c ? `<span class="count">${c}</span>` : ''}</a>`).join('')}
+  </nav>
+  <div class="nav-group">Инструменты</div>
+  <nav class="nav">
+    ${tools.map(([n, i, a, c]) => `<a class="nav-item ${a ? 'active' : ''}" href="#">${icon(icons[i])}<span>${n}</span>${c ? `<span class="count">${c}</span>` : ''}</a>`).join('')}
+  </nav>
+  <div class="side-foot"><div class="dots"><i class="dot dot--ozon"></i>Ozon<i class="dot dot--wb"></i>WB<span style="margin-left:auto">5 магазинов</span></div></div>
+`;
+
+const spark = (color, fill) => `<svg class="spark" viewBox="0 0 74 26" preserveAspectRatio="none">
+  <path d="M0 20 L9 16 L18 18 L27 11 L36 14 L45 8 L54 12 L63 5 L74 9 L74 26 L0 26 Z" fill="${fill}"/>
+  <path d="M0 20 L9 16 L18 18 L27 11 L36 14 L45 8 L54 12 L63 5 L74 9" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+const kpis = [
+  ['Выручка', '4 446 319', '₽', '+12,4%', 'up', '#4f46e5', 'rgba(79,70,229,.12)', false],
+  ['Заказы', '3 521', '', '+8,1%', 'up', '#0e9f6a', 'rgba(14,159,106,.12)', false],
+  ['Средний чек', '1 263', '₽', '−1,1%', 'down', '#c47b00', 'rgba(196,123,0,.12)', false],
+  ['Чистая прибыль', '770 642', '₽', '+4,1%', 'up', '#4f46e5', 'rgba(79,70,229,.16)', true],
+];
+document.getElementById('kpis').innerHTML = kpis.map(([l, v, u, d, dir, c, f, acc]) => `
+  <div class="card kpi ${acc ? 'kpi-accent' : ''}">
+    <div class="lbl">${l}</div>
+    <div class="val">${v}${u ? `<small>${u}</small>` : ''}</div>
+    <div class="foot"><span class="delta ${dir}">${d}</span><span class="note">к прошлому месяцу</span></div>
+    ${spark(c, f)}
+  </div>`).join('');
+
+const labels = ['1 ноя', '8 ноя', '15 ноя', '22 ноя', '30 ноя'];
+const rev = 'M18 196 C70 150 110 168 158 140 S240 96 292 108 S378 66 430 78 S520 44 572 52 S660 30 706 26';
+const prof = 'M18 232 C80 218 120 224 172 210 S260 190 312 196 S400 178 452 186 S540 166 600 172 S680 158 706 162';
+
+document.getElementById('chart').innerHTML = `
+<svg viewBox="0 0 740 280">
+  <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#4f46e5" stop-opacity=".14"/><stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+  </linearGradient></defs>
+  ${[40, 100, 160, 220].map(y => `<line x1="18" x2="722" y1="${y}" y2="${y}" stroke="#f0eee8"/>`).join('')}
+  ${[0, 1, 2, 3].map(i => `<text x="18" y="${36 + i * 60}" fill="#b3b7bd" font-size="10">${[200, 150, 100, 50][i]} тыс</text>`).join('')}
+  <path d="${rev} L722 260 L18 260 Z" fill="url(#rg)"/>
+  <path d="${rev}" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="${prof}" fill="none" stroke="#0e9f6a" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round"/>
+  <line x1="560" x2="560" y1="18" y2="260" stroke="#e9e6df" stroke-dasharray="3 4"/>
+  <circle cx="560" cy="54" r="4" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+  <g transform="translate(452 8)">
+    <rect width="196" height="56" rx="10" fill="#14161a"/>
+    <text x="12" y="20" fill="#b3b7bd" font-size="9.5">22 ноября</text>
+    <text x="12" y="38" fill="#fff" font-size="12" font-weight="600">Выручка · 176 400 ₽</text>
+    <text x="12" y="50" fill="#9fe0c4" font-size="10">Прибыль · 32 100 ₽</text>
+  </g>
+  ${labels.map((l, i) => `<text x="${18 + i * 172}" y="278" fill="#b3b7bd" font-size="10">${l}</text>`).join('')}
+</svg>`;
+
+const products = [
+  ['Контейнер для хранения, 1,5 л', 'Ozon · Основной', 'ozon', '642', '412 400 ₽', 31, '31,2%'],
+  ['Коврик для ванной, серый', 'WB · Основной', 'wb', '518', '388 200 ₽', 24, '23,6%'],
+  ['Термокружка 500 мл, чёрная', 'Ozon · Основной', 'ozon', '431', '306 900 ₽', 28, '27,9%'],
+  ['Светильник настенный, тёплый', 'WB · Основной', 'wb', '287', '241 500 ₽', 18, '17,8%'],
+];
+document.getElementById('top-products').innerHTML = `
+  <thead><tr><th>Товар</th><th class="r">Продажи</th><th class="r">Выручка</th><th class="r">Маржа</th></tr></thead>
+  <tbody>${products.map(([n, m, d, s, v, w, p]) => `
+    <tr>
+      <td><div class="pname">${n}</div><div class="pmeta"><i class="dot dot--${d}"></i>${m}</div></td>
+      <td class="r num">${s}</td>
+      <td class="r num">${v}</td>
+      <td class="r"><span class="mbar"><i><b style="width:${w * 2}%"></b></i><span>${p}</span></span></td>
+    </tr>`).join('')}
+  </tbody>`;
+
+document.getElementById('donut').innerHTML = `
+<svg viewBox="0 0 132 132">
+  <circle cx="66" cy="66" r="52" fill="none" stroke="#f0eee8" stroke-width="14"/>
+  <circle cx="66" cy="66" r="52" fill="none" stroke="#4f46e5" stroke-width="14" stroke-dasharray="107 220" stroke-dashoffset="0" transform="rotate(-90 66 66)" stroke-linecap="butt"/>
+  <circle cx="66" cy="66" r="52" fill="none" stroke="#0e9f6a" stroke-width="14" stroke-dasharray="73 254" stroke-dashoffset="-107" transform="rotate(-90 66 66)"/>
+  <circle cx="66" cy="66" r="52" fill="none" stroke="#c47b00" stroke-width="14" stroke-dasharray="45 282" stroke-dashoffset="-180" transform="rotate(-90 66 66)"/>
+  <circle cx="66" cy="66" r="52" fill="none" stroke="#a8adb5" stroke-width="14" stroke-dasharray="58 269" stroke-dashoffset="-225" transform="rotate(-90 66 66)"/>
+  <text x="66" y="62" text-anchor="middle" fill="#8b9099" font-size="9.5">Выручка</text>
+  <text x="66" y="78" text-anchor="middle" fill="#14161a" font-size="13" font-weight="700">4,45 млн</text>
+</svg>
+<div class="legend">
+  ${[['Дом и кухня', '#4f46e5', '33%', '1 468 000 ₽'], ['Текстиль', '#0e9f6a', '25%', '1 112 000 ₽'], ['Декор', '#c47b00', '22%', '979 000 ₽'], ['Прочее', '#a8adb5', '20%', '887 000 ₽']]
+    .map(([n, c, p, v]) => `<div class="legend-row"><i class="dot" style="background:${c}"></i><span class="nm">${n}</span><span class="pc">${p}</span><span class="vl">${v}</span></div>`).join('')}
+</div>`;
+
+/* ---------- lists ---------- */
+const prodRows = [
+  ['Контейнер для хранения, 1,5 л · 5', 'Ozon · Основной', 'ozon', 'OZ-1004-31', '1 484 ₽', 42, '39,6%', 'Активен', 'green'],
+  ['Коврик для ванной, серый · 6', 'WB · Основной', 'wb', 'WB-1005-98', '1 986 ₽', 24, '23,6%', 'Активен', 'green'],
+  ['Термокружка 500 мл, чёрная', 'Ozon · Основной', 'ozon', 'OZ-1012-77', '1 075 ₽', 68, '31,2%', 'Активен', 'green'],
+  ['Светильник настенный, тёплый', 'WB · Основной', 'wb', 'WB-2037-28', '1 299 ₽', 12, '17,8%', 'Мало остатка', 'amber'],
+  ['База керамическая, белая · 1008', 'Ozon · Premium', 'ozon', 'OZ-2017-58', '914 ₽', 0, '—', 'Нет в наличии', 'red'],
+  ['Полотенце набор, 3 шт. · 34', 'WB · Основной', 'wb', 'WB-1006-19', '649 ₽', 57, '33,4%', 'Активен', 'green'],
+];
+document.getElementById('products-table').innerHTML = `
+  <thead><tr><th>Товар</th><th>SKU</th><th class="r">Цена</th><th class="r">Остаток</th><th class="r">Маржа</th><th>Статус</th><th></th></tr></thead>
+  <tbody>${prodRows.map(([n, m, d, sku, price, stock, margin, status, color]) => `
+    <tr>
+      <td><div class="pname">${n}</div><div class="pmeta"><i class="dot dot--${d}"></i>${m}</div></td>
+      <td class="num" style="color:var(--muted)">${sku}</td>
+      <td class="r num">${price}</td>
+      <td class="r num">${stock ? stock + ' шт.' : '—'}</td>
+      <td class="r num">${margin}</td>
+      <td><span class="pill ${color}">${status}</span></td>
+      <td style="width:40px"><div class="row-actions"><span class="icon-btn">⋯</span></div></td>
+    </tr>`).join('')}
+  </tbody>`;
+
+const alerts = [
+  ['red', '3 товара закончатся за 2 дня', 'Ozon · Хоругвино · остаток 9–12 шт.', 'Низкий остаток', 'Открыть'],
+  ['amber', '8 отзывов без ответа', 'WB · Коледино · старше 3 дней', 'Отзывы', 'Ответить'],
+  ['amber', 'ДРР «Светильники» вырос до 18%', 'Ozon · кампания #4412 · было 11%', 'Реклама', 'Разобрать'],
+  ['gray', 'Синхронизация WB завершилась ошибкой', 'WB · основной · 13 дек, 11:42', 'Интеграция', 'Повторить'],
+];
+document.getElementById('alerts-list').innerHTML = alerts.map(([d, t, m, type, act]) => `
+  <div class="alert-row">
+    <i class="dot dot--${d}" style="margin-top:6px"></i>
+    <div style="flex:1;min-width:0">
+      <div class="alert-title">${t}</div>
+      <div class="alert-meta">${m}</div>
+    </div>
+    <span class="pill gray">${type}</span>
+    <a class="att-link" style="margin:0;align-self:center;white-space:nowrap" href="#">${act} →</a>
+  </div>`).join('');
+
+/* ---------- unit economics ---------- */
+const ue = [
+  ['Выручка', '3,1 млн ₽', ''], ['Расходы', '2,6 млн ₽', ''], ['Чистая прибыль', '512 тыс ₽', 'green'],
+  ['Маржа', '16,2%', ''], ['ДРР', '7,4%', ''],
+];
+document.getElementById('ue-kpis').innerHTML = ue.map(([l, v, c]) => `
+  <div class="card ue-kpi"><div class="lbl">${l}</div><div class="val ${c}">${v}</div></div>`).join('');
+
+const comp = [
+  ['Себестоимость', '#c47b00', 45, '1 426 211 ₽'], ['Комиссия', '#4f46e5', 16, '510 668 ₽'],
+  ['Логистика', '#0e9f6a', 8, '242 205 ₽'], ['Хранение', '#2fa8d8', 1, '31 482 ₽'],
+  ['Реклама', '#f0a13c', 7, '232 965 ₽'], ['Возвраты', '#e06b6b', 0, '4 195 ₽'],
+  ['Налог', '#a8adb5', 6, '188 890 ₽'], ['Прибыль', '#12b886', 16, '511 550 ₽'],
+];
+document.getElementById('comp-bar').innerHTML = comp.map(([, c, p]) => `<i style="width:${p}%;background:${c}"></i>`).join('');
+document.getElementById('comp-legend').innerHTML = comp.map(([n, c, p, v]) => `
+  <div class="comp-row"><i class="dot" style="background:${c}"></i><span class="nm">${n}</span><span class="pc">${p}%</span><span class="vl">${v}</span></div>`).join('');
+</script>
+</body>
+</html>

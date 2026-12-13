@@ -8,6 +8,7 @@ use App\Jobs\ProcessMarketplaceWebhookEventJob;
 use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceWebhookEvent;
 use App\Models\Seller;
+use App\Support\Ui\MarketplaceDot;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -72,7 +73,7 @@ final class WebhookEventsPage extends Page implements HasTable
         return $table
             ->query(
                 MarketplaceWebhookEvent::query()
-                    ->with('account')
+                    ->with('account.marketplace')
                     ->where('seller_id', $sellerId)
                     ->when($this->accountFilter() > 0, fn (Builder $query): Builder => $query->where('marketplace_account_id', $this->accountFilter()))
             )
@@ -86,6 +87,10 @@ final class WebhookEventsPage extends Page implements HasTable
                 TextColumn::make('account.name')
                     ->label('Кабинет')
                     ->placeholder('—')
+                    ->description(fn (MarketplaceWebhookEvent $event) => MarketplaceDot::html(
+                        $event->account?->marketplace?->code,
+                        (string) $event->account?->marketplace?->name,
+                    ))
                     ->toggleable(),
                 TextColumn::make('status')
                     ->label('Статус')

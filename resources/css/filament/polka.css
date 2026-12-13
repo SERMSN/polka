@@ -2253,3 +2253,395 @@ button.pdash-tbtn {
         align-items: flex-start;
     }
 }
+
+/* ============================================================
+   Redesign 2026 — светлый воздушный кабинет (light + dark)
+   ============================================================ */
+
+:root {
+    --mk-ozon: #005bff;
+    --mk-wb: #cb11ab;
+    --mk-gray: #a8adb5;
+    --mk-radius: 16px;
+}
+
+.dark {
+    --mk-ozon: #4d8dff;
+    --mk-wb: #f07bdc;
+    --mk-gray: #7f858e;
+}
+
+/* Точки маркетплейсов */
+.mk-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: 1px;
+    flex: none;
+}
+.mk-dot--ozon { background: var(--mk-ozon); }
+.mk-dot--wb { background: var(--mk-wb); }
+.mk-dot--gray { background: var(--mk-gray); }
+.mk-line {
+    color: var(--polka-muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Поверхности */
+.fi-body, .fi-main { background: var(--polka-paper); }
+
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-wi-widget {
+    background: var(--polka-card) !important;
+    border: 1px solid var(--polka-line) !important;
+    border-radius: var(--mk-radius) !important;
+    box-shadow: var(--polka-shadow-s) !important;
+}
+
+/* Таблицы — единый паттерн */
+.fi-ta-table { font-variant-numeric: tabular-nums; }
+
+.fi-ta-header-cell {
+    padding: 10px 16px !important;
+    color: var(--polka-faint) !important;
+    font-size: 10px !important;
+    font-weight: 650 !important;
+    letter-spacing: .1em !important;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--polka-line-soft) !important;
+}
+
+.fi-ta-cell {
+    padding: 11px 16px !important;
+    font-size: 12.5px !important;
+    border-bottom: 1px solid var(--polka-line-soft) !important;
+}
+
+.fi-ta-row:last-child .fi-ta-cell { border-bottom: 0 !important; }
+
+.fi-ta-row:hover > .fi-ta-cell {
+    background: color-mix(in srgb, var(--polka-paper) 55%, transparent) !important;
+}
+
+.fi-ta-search-field .fi-input-wrp,
+.fi-ta-filter-indicators { border-radius: 10px; }
+
+/* Бейджи — мягкие пилюли */
+.fi-badge {
+    border-radius: 7px !important;
+    box-shadow: none !important;
+    font-size: 10.5px !important;
+    font-weight: 650 !important;
+    padding: 2px 7px !important;
+}
+
+/* Кнопки */
+.fi-btn { border-radius: 10px !important; font-weight: 600 !important; }
+.fi-input-wrp, .fi-select-input { border-radius: 10px !important; }
+
+/* Навигация */
+.fi-sidebar { background: var(--polka-paper) !important; }
+
+.fi-sidebar-item-btn {
+    height: 38px !important;
+    border-radius: 10px !important;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: var(--polka-indigo-soft) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: var(--polka-indigo) !important;
+    font-weight: 600 !important;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon {
+    color: var(--polka-indigo) !important;
+}
+
+.fi-sidebar-group-label {
+    color: var(--polka-faint) !important;
+    font-size: 10px !important;
+    letter-spacing: .14em !important;
+}
+
+/* Топбар */
+.fi-topbar {
+    background: color-mix(in srgb, var(--polka-paper) 88%, var(--polka-card)) !important;
+}
+
+/* Свёрнутое меню: шире, без наезжающих подсказок и полосы прокрутки на иконках */
+@media (min-width: 1024px) {
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar {
+        width: 92px !important;
+        padding: 20px 12px 16px !important;
+        overflow-y: auto;
+        overflow-x: visible;
+        scrollbar-width: thin;
+        scrollbar-gutter: stable;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-topbar {
+        width: calc(100% - 92px) !important;
+        margin-inline-start: 92px !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-main {
+        width: calc(100% - 92px) !important;
+        margin-inline-start: 92px !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-nav-groups,
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item,
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
+        width: 68px !important;
+        max-width: 68px !important;
+        margin-inline: auto !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
+        justify-content: center !important;
+        padding-inline: 0 !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-icon {
+        width: 18px !important;
+        height: 18px !important;
+    }
+}
+
+/* ============ Дашборд ============ */
+.pdash { color: var(--polka-ink); }
+
+.pdash-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 2px 0 18px;
+}
+
+.pdash-head-left h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 680;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+}
+
+.pdash-eyebrow {
+    margin-bottom: 7px;
+    color: var(--polka-muted);
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.pdash-title-sub {
+    margin-top: 5px;
+    color: var(--polka-muted);
+    font-size: 13px;
+}
+
+.pdash-title-sub .mk-dot { margin-left: 2px; }
+
+.pdash-kpi {
+    border-radius: var(--mk-radius) !important;
+    border: 1px solid var(--polka-line);
+    background: var(--polka-card);
+    box-shadow: var(--polka-shadow-s);
+}
+
+.pdash-panel {
+    border-radius: var(--mk-radius) !important;
+    border: 1px solid var(--polka-line);
+    background: var(--polka-card);
+    box-shadow: var(--polka-shadow-s);
+}
+
+.pdash-panel-title { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+.pdash-panel-sub { color: var(--polka-muted); font-size: 11.5px; }
+
+.pdash-chart-tabs {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--polka-paper);
+    border: 1px solid var(--polka-line);
+}
+
+.pdash-chart-tabs button {
+    padding: 4px 9px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--polka-muted);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pdash-chart-tabs button.on {
+    background: var(--polka-card);
+    color: var(--polka-ink);
+    box-shadow: var(--polka-shadow-s);
+}
+
+.pdash-product-sku .mk-dot { margin-right: 5px; }
+
+.pdash-syncbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--polka-line);
+    color: var(--polka-muted);
+    font-size: 11.5px;
+}
+
+.pdash-syncbar .ok { color: var(--polka-green); font-weight: 600; }
+
+.pdash-syncbar a {
+    margin-left: auto;
+    color: var(--polka-ink2);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Компактнее заголовки панелей и списки алертов */
+.pdash-alert-title { letter-spacing: -.01em; }
+.pdash-alert-text { color: var(--polka-muted); }
+
+/* Тёмная тема: точки и поверхности */
+.dark .pdash-kpi,
+.dark .pdash-panel {
+    background: var(--polka-card);
+    border-color: var(--polka-line);
+}
+
+.dark .pdash-chart-tabs { background: #111419; }
+
+/* KPI: тонкий спарклайн и акцент на прибыли */
+.pdash-kpi {
+    padding: 16px 18px 18px !important;
+    min-height: 112px;
+    overflow: hidden;
+}
+
+.pdash-kpi .pdash-spark {
+    position: absolute !important;
+    left: auto !important;
+    right: 10px !important;
+    bottom: 8px !important;
+    width: 88px !important;
+    height: 26px !important;
+    opacity: .5 !important;
+}
+
+.pdash-kpi--accent {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--polka-indigo) 7%, var(--polka-card)) 0%, var(--polka-card) 62%) !important;
+    border-color: color-mix(in srgb, var(--polka-indigo) 22%, var(--polka-line)) !important;
+}
+
+.pdash-kpi--accent .pdash-kpi-value { color: var(--polka-indigo); }
+
+/* Алерты: точка важности вместо крупной иконки */
+.pdash-alert-icon {
+    width: 9px !important;
+    height: 9px !important;
+    min-width: 9px;
+    margin-top: 5px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: var(--pdash-amber) !important;
+    color: transparent !important;
+}
+
+.pdash-alert-icon svg { display: none; }
+.pdash-alert-icon--critical { background: var(--pdash-red) !important; }
+.pdash-alert-icon--warning { background: var(--pdash-amber) !important; }
+.pdash-alert-icon--info { background: var(--pdash-axis) !important; }
+
+/* KPI delta: мягкая пилюля как в эскизе */
+.pdash-kpi-delta,
+.pdash-delta {
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 10.5px;
+    font-weight: 650;
+}
+
+/* Плотность таблиц: убираем «воздух» вокруг текста в ячейках */
+.fi-ta-text,
+.fi-ta-text-item {
+    padding: 0 !important;
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+}
+
+.fi-ta-text-item.fi-size-sm { font-size: 12.5px !important; }
+
+.fi-ta-text-description {
+    margin-top: 2px !important;
+    color: var(--polka-muted) !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+}
+
+.fi-ta-col { min-height: 0 !important; }
+
+/* Мобильная адаптация кабинета */
+@media (max-width: 1023px) {
+    .polka-app-footer { display: none !important; }
+}
+
+@media (max-width: 760px) {
+    .pdash-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .pdash-kpi {
+        min-height: 96px !important;
+        padding: 12px 12px 14px !important;
+    }
+
+    .pdash-kpi-value { font-size: 20px !important; }
+    .pdash-kpi .pdash-spark { width: 58px !important; height: 18px !important; opacity: .45 !important; }
+    .pdash-kpi-note { display: none; }
+
+    .pdash-title-row { flex-direction: column; gap: 10px; }
+    .pdash-head-left h1 { font-size: 23px; }
+
+    .pdash-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .pdash-table { min-width: 560px; }
+
+    .pdash-syncbar { flex-wrap: wrap; }
+    .pdash-syncbar a { margin-left: 0; }
+
+    .pdash-panel { padding: 0; }
+    .pdash-chart-x { font-size: 9px; }
+}
+
+@media (max-width: 760px) {
+    .pdash-table {
+        min-width: 0 !important;
+        width: 100%;
+    }
+
+    .pdash-table th:nth-child(2),
+    .pdash-table td:nth-child(2),
+    .pdash-table th:nth-child(n+4),
+    .pdash-table td:nth-child(n+4) {
+        display: none;
+    }
+}

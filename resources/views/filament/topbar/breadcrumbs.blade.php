@@ -21,17 +21,24 @@
 
 @php
     $route = request()->route()?->getName() ?? '';
+
     $current = match (true) {
-        str_contains($route, 'products') => 'Товары',
+        str_contains($route, 'product-cards') => 'Карточки',
+        str_contains($route, 'unit-economics') => 'Юнит-экономика',
+        str_contains($route, 'advertising') => 'Реклама',
+        str_contains($route, 'marketplace-accounts') => 'Настройки',
+        str_contains($route, 'sync-runs') => 'Синхронизации',
+        str_contains($route, 'reconciliations') => 'Сверки',
+        str_contains($route, 'webhooks') => 'Webhooks',
+        str_contains($route, 'subscription') => 'Подписка',
+        str_contains($route, 'alerts') => 'Алерты',
+        str_contains($route, 'reviews') => 'Отзывы',
+        str_contains($route, 'prices') => 'Цены',
+        str_contains($route, 'reports') => 'Отчёты',
         str_contains($route, 'stocks') => 'Остатки',
+        str_contains($route, 'products') => 'Товары',
         str_contains($route, 'finance') => 'Финансы',
         str_contains($route, 'orders') => 'Заказы',
-        str_contains($route, 'marketplace-accounts') => 'Настройки',
-        str_contains($route, 'advertising') => 'Реклама',
-        str_contains($route, 'prices') => 'Цены',
-        str_contains($route, 'reviews') => 'Отзывы',
-        str_contains($route, 'product-cards') => 'Карточки',
-        str_contains($route, 'reports') => 'Отчёты',
         default => 'Обзор',
     };
 @endphp

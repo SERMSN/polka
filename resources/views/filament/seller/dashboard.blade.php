@@ -18,7 +18,7 @@
 
     <div class="pdash-kpis">
         @foreach ($kpis as $kpi)
-            <div class="pdash-kpi">
+            <div @class(['pdash-kpi', 'pdash-kpi--accent' => $loop->last])>
                 <div class="pdash-kpi-label">{{ $kpi['label'] }}</div>
                 <div class="pdash-kpi-value">{{ $kpi['value'] }}@if ($kpi['unit'])<small>&nbsp;{{ $kpi['unit'] }}</small>@endif</div>
                 <div class="pdash-kpi-bottom">
@@ -41,15 +41,15 @@
     </div>
 
     <div class="pdash-row2">
-        <section class="pdash-panel">
+        <section class="pdash-panel" x-data="{ mode: 'revenue' }">
             <div class="pdash-panel-head">
                 <div>
                     <div class="pdash-panel-title">Выручка и чистая прибыль</div>
                     <div class="pdash-panel-sub">по дням, {{ $periodLabel }}</div>
                 </div>
-                <div class="pdash-legend">
-                    <span><i style="background:#4f46e5"></i>Выручка</span>
-                    <span><i style="background:#0e9f6a"></i>Прибыль</span>
+                <div class="pdash-chart-tabs">
+                    <button type="button" x-on:click="mode = 'revenue'" x-bind:class="mode === 'revenue' && 'on'">Выручка</button>
+                    <button type="button" x-on:click="mode = 'profit'" x-bind:class="mode === 'profit' && 'on'">Прибыль</button>
                 </div>
             </div>
             <div class="pdash-chart" data-chart-points="{{ json_encode($chart['points'], JSON_THROW_ON_ERROR) }}" data-chart-initial="{{ $chart['index'] }}">
@@ -64,9 +64,9 @@
                         <line x1="44" x2="850" y1="{{ $grid['y'] }}" y2="{{ $grid['y'] }}" stroke="var(--pdash-grid)" stroke-width="1" />
                         <text x="0" y="{{ $grid['y'] + 3.5 }}" font-size="10" fill="var(--pdash-axis)" font-family="Inter">{{ $grid['label'] }}</text>
                     @endforeach
-                    <path d="{{ $chart['areaPath'] }}" fill="url(#pdashRevenueFill)" />
-                    <path d="{{ $chart['revenuePath'] }}" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" />
-                    <path d="{{ $chart['profitPath'] }}" fill="none" stroke="#0e9f6a" stroke-width="2" stroke-linecap="round" />
+                    <path d="{{ $chart['areaPath'] }}" fill="url(#pdashRevenueFill)" x-bind:opacity="mode === 'revenue' ? 1 : 0.15" />
+                    <path d="{{ $chart['revenuePath'] }}" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" x-bind:opacity="mode === 'revenue' ? 1 : 0.3" />
+                    <path d="{{ $chart['profitPath'] }}" fill="none" stroke="#0e9f6a" stroke-width="2" stroke-linecap="round" x-bind:opacity="mode === 'profit' ? 1 : 0.35" />
                     <line class="pdash-chart-guide" x1="44" x2="44" y1="14" y2="248" stroke="var(--pdash-axis)" stroke-width="1" stroke-dasharray="3 4" opacity="0" />
                     <circle class="pdash-chart-dot pdash-chart-dot--revenue" cx="0" cy="0" r="3.6" fill="#4f46e5" stroke="var(--polka-card)" stroke-width="2" opacity="0" />
                     <circle class="pdash-chart-dot pdash-chart-dot--profit" cx="0" cy="0" r="3.6" fill="#0e9f6a" stroke="var(--polka-card)" stroke-width="2" opacity="0" />
@@ -159,7 +159,7 @@
                                         </div>
                                         <div>
                                             <div class="pdash-product-name">{{ $product?->name ?? 'Товар удалён' }}</div>
-                                            <div class="pdash-product-sku">{{ $product?->marketplace?->name }} · {{ $product?->external_sku }}</div>
+                                            <div class="pdash-product-sku"><i class="mk-dot mk-dot--{{ match ($product?->marketplace?->code) { 'ozon' => 'ozon', 'wildberries' => 'wb', default => 'gray' } }}"></i>{{ $product?->marketplace?->name }} · {{ $product?->external_sku }}</div>
                                         </div>
                                     </div>
                                 </td>
@@ -207,6 +207,12 @@
                 <a class="pdash-link" href="{{ url('/seller/'.($seller?->public_id).'/reports') }}">Отчёт →</a>
             </div>
         </section>
+    </div>
+
+    <div class="pdash-syncbar">
+        <i class="mk-dot mk-dot--green"></i><span class="ok">Синхронизировано</span>
+        <span>· {{ $accountsCount }} {{ trans_choice('магазин|магазина|магазинов', $accountsCount) }} · Ozon и WB · {{ $updatedAt }}</span>
+        <a href="{{ url()->current() }}">Обновить</a>
     </div>
 </div>
 

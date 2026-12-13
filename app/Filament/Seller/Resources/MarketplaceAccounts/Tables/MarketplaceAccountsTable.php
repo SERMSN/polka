@@ -9,6 +9,7 @@ use App\Filament\Seller\Resources\Reconciliations\MarketplaceReconciliationResou
 use App\Filament\Seller\Resources\SyncRuns\SyncRunResource;
 use App\Jobs\ProcessMarketplaceWebhookEventJob;
 use App\Models\MarketplaceAccount;
+use App\Support\Ui\MarketplaceDot;
 use App\Services\Marketplace\MarketplaceClientFactory;
 use App\Services\Marketplace\ReconcileMarketplaceAccount;
 use App\Services\Marketplace\SyncMarketplaceAccount;
@@ -31,7 +32,10 @@ final class MarketplaceAccountsTable
                 TextColumn::make('name')
                     ->label('Магазин')
                     ->searchable()
-                    ->description(fn (MarketplaceAccount $record): string => $record->external_client_id),
+                    ->description(fn (MarketplaceAccount $record) => MarketplaceDot::html(
+                        $record->marketplace?->code,
+                        ($record->marketplace?->name ?? '—').' · '.$record->external_client_id,
+                    )),
                 TextColumn::make('marketplace.name')
                     ->label('Маркетплейс')
                     ->badge()
@@ -40,6 +44,7 @@ final class MarketplaceAccountsTable
                 TextColumn::make('environment')
                     ->label('Среда')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => $state === 'fake' ? 'Тестовая' : 'Боевая')
                     ->color(fn (string $state): string => $state === 'fake' ? 'warning' : 'success')
                     ->visibleFrom('lg'),
                 TextColumn::make('sync_status')
@@ -60,6 +65,12 @@ final class MarketplaceAccountsTable
                 TextColumn::make('status')
                     ->label('Статус')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'connected' => 'Подключён',
+                        'pending' => 'Ожидает',
+                        'error' => 'Ошибка',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => $state === 'connected' ? 'success' : 'warning')
                     ->visibleFrom('xl'),
                 TextColumn::make('last_sync_at')

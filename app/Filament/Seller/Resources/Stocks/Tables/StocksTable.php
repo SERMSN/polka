@@ -6,6 +6,7 @@ namespace App\Filament\Seller\Resources\Stocks\Tables;
 
 use App\Models\Marketplace;
 use App\Models\Stock;
+use App\Support\Ui\MarketplaceDot;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -21,7 +22,10 @@ final class StocksTable
                 TextColumn::make('product.name')
                     ->label('Товар')
                     ->searchable()
-                    ->description(fn (Stock $record): string => ($record->product?->external_sku ?? '—').' · '.($record->product?->marketplace?->name ?? '—'))
+                    ->description(fn (Stock $record) => MarketplaceDot::html(
+                        $record->product?->marketplace?->code,
+                        ($record->product?->marketplace?->name ?? '—').' · '.($record->product?->external_sku ?? '—'),
+                    ))
                     ->wrap(),
                 TextColumn::make('warehouse.name')
                     ->label('Склад')

@@ -66,9 +66,9 @@ final class AlertsPage extends Page implements HasTable
             ->columns([
                 TextColumn::make('severity')
                     ->label('Важность')
-                    ->badge()
-                    ->formatStateUsing(fn (AlertSeverity $state): string => $state->label())
-                    ->color(fn (AlertSeverity $state): string => $state->color()),
+                    ->formatStateUsing(fn (AlertSeverity $state): string => '● '.$state->label())
+                    ->color(fn (AlertSeverity $state): string => $state->color())
+                    ->weight('medium'),
                 TextColumn::make('title')
                     ->label('Событие')
                     ->searchable()

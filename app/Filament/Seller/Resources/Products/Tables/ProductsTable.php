@@ -6,6 +6,7 @@ namespace App\Filament\Seller\Resources\Products\Tables;
 
 use App\Enums\ProductStatus;
 use App\Models\Product;
+use App\Support\Ui\MarketplaceDot;
 use App\Support\Money\Money;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -23,7 +24,10 @@ final class ProductsTable
                     ->label('Товар')
                     ->searchable()
                     ->sortable()
-                    ->description(fn (Product $record): string => ($record->external_sku ?? '—').' · '.($record->marketplace?->name ?? '—'))
+                    ->description(fn (Product $record) => MarketplaceDot::html(
+                        $record->marketplace?->code,
+                        ($record->marketplace?->name ?? '—').' · '.($record->external_sku ?? '—'),
+                    ))
                     ->wrap(),
                 TextColumn::make('price')
                     ->label('Цена')
