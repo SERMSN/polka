@@ -17,6 +17,7 @@ use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Dashboard as BaseDashboard;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Contracts\Support\Htmlable;
 
 final class Dashboard extends BaseDashboard
@@ -61,8 +62,18 @@ final class Dashboard extends BaseDashboard
         $endDate = $filter->isCustom ? $filter->to : null;
         $marketplace = $this->marketplace();
         $service = app(DashboardMetricsService::class);
+        $cacheKey = sprintf(
+            'dash:%d:%d:%s:%s',
+            $seller?->id ?? 0,
+            $period,
+            $marketplace?->code ?? 'all',
+            $filter->isCustom ? $filter->from->toDateString().':'.$filter->to->toDateString() : 'preset',
+        );
+        $cached = fn (string $suffix, int $seconds, \Closure $callback) => Cache::remember($cacheKey.':'.$suffix, now()->addSeconds($seconds), $callback);
 
-        $summary = $seller ? $service->summary($seller, $period, $marketplace?->id, $endDate) : $this->emptySummary($period);
+        $summary = $seller
+            ? $cached('summary', 120, fn (): array => $service->summary($seller, $period, $marketplace?->id, $endDate))
+            : $this->emptySummary($period);
         $series = $summary['series'];
         $revenueRubles = array_map(static fn (int $value): float => Money::rubles($value), $series['revenue']);
         $profitRubles = array_map(static fn (int $value): float => Money::rubles($value), $series['profit']);
@@ -83,7 +94,9 @@ final class Dashboard extends BaseDashboard
             'profit' => Money::format($series['profit'][$index] ?? 0),
         ])->values()->all();
 
-        $structure = $seller ? $service->revenueStructure($seller, $period, $marketplace?->id, $endDate) : [];
+        $structure = $seller
+            ? $cached('structure', 120, fn (): array => $service->revenueStructure($seller, $period, $marketplace?->id, $endDate))
+            : [];
 
         $goalTarget = (int) ($seller?->settings['revenue_goal'] ?? 0);
         $monthStart = CarbonImmutable::now()->startOfMonth();
@@ -140,9 +153,15 @@ final class Dashboard extends BaseDashboard
             'abc' => $seller ? $service->abcAnalysis($seller, $period, $marketplace?->id, $endDate) : [],
             'feed' => $this->buildFeed($summary),
             'topProducts' => $seller ? $service->topProducts($seller, $period, $marketplace?->id, 6) : [],
-            'channels' => $seller ? $service->channelBreakdown($seller, $period, $marketplace?->id, $endDate) : [],
-            'stockSummary' => $seller ? $service->stockSummary($seller) : ['available' => 0, 'transit' => 0, 'deficit' => 0, 'average_days' => 0.0],
-            'accountBreakdown' => $seller ? $service->accountBreakdown($seller, $period, $marketplace?->id, $endDate) : [],
+            'channels' => $seller
+                ? $cached('channels', 120, fn (): array => $service->channelBreakdown($seller, $period, $marketplace?->id, $endDate))
+                : [],
+            'stockSummary' => $seller
+                ? $cached('stock', 120, fn (): array => $service->stockSummary($seller))
+                : ['available' => 0, 'transit' => 0, 'deficit' => 0, 'average_days' => 0.0],
+            'accountBreakdown' => $seller
+                ? $cached('accounts', 120, fn (): array => $service->accountBreakdown($seller, $period, $marketplace?->id, $endDate))
+                : [],
             'alerts' => $seller ? $service->attention($seller) : [],
             'formatMoney' => Money::format(...),
             'formatCompact' => Money::formatCompact(...),

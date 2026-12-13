@@ -13,6 +13,7 @@ use App\Support\Money\Money;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
@@ -21,6 +22,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 final class UnitEconomicsPage extends Page implements HasTable
 {
@@ -114,11 +116,31 @@ final class UnitEconomicsPage extends Page implements HasTable
     /**
      * @return array<string, mixed>
      */
+    /** @var array<int, array<string, mixed>> */
+    private array $monthlyCache = [];
+
     public function monthly(Product $product): array
     {
+        if (isset($this->monthlyCache[$product->id])) {
+            return $this->monthlyCache[$product->id];
+        }
+
         $filter = $this->filter();
 
-        return app(UnitEconomics::class)->monthly($product, $filter->days(), $filter->from, $filter->to);
+        $key = sprintf(
+            'ue:%d:%d:%d:%s:%s',
+            (int) $product->seller_id,
+            (int) $product->id,
+            $filter->days(),
+            $filter->from->toDateString(),
+            $filter->to->toDateString(),
+        );
+
+        return $this->monthlyCache[$product->id] = Cache::remember(
+            $key,
+            now()->addSeconds(120),
+            fn (): array => app(UnitEconomics::class)->monthly($product, $filter->days(), $filter->from, $filter->to),
+        );
     }
 
     public function filter(): PeriodFilter
@@ -180,11 +202,26 @@ final class UnitEconomicsPage extends Page implements HasTable
     {
         $products = $this->productsQuery()->get();
 
-        $summary = app(UnitEconomics::class)->summary(
-            $products,
-            $this->filter()->days(),
-            $this->filter()->from,
-            $this->filter()->to,
+        $filter = $this->filter();
+        $tenant = Filament::getTenant();
+        $sellerId = $tenant instanceof \App\Models\Seller ? $tenant->id : 0;
+
+        $summary = Cache::remember(
+            sprintf(
+                'ue-summary:%d:%d:%s:%s:%s',
+                $sellerId,
+                (int) $filter->days(),
+                $filter->from->toDateString(),
+                $filter->to->toDateString(),
+                $this->marketplaceCode() ?? 'all',
+            ),
+            now()->addSeconds(120),
+            fn (): array => app(UnitEconomics::class)->summary(
+                $products,
+                $filter->days(),
+                $filter->from,
+                $filter->to,
+            ),
         );
 
         $parts = $summary['parts'];

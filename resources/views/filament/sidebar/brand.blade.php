@@ -7,3 +7,15 @@
     </svg>
     <div class="name">полка<b>.</b></div>
 </div>
+
+<script>
+    (() => {
+        const markReady = () => document.documentElement.classList.add('pdash-nav-ready');
+
+        if (window.Alpine) {
+            markReady();
+        } else {
+            document.addEventListener('alpine:initialized', markReady, { once: true });
+        }
+    })();
+</script>

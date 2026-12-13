@@ -3631,3 +3631,40 @@ body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
 .pdash-kpi-icon--amber { background: var(--polka-amber-soft); color: var(--polka-amber); }
 .pdash-kpi--accent .pdash-kpi-icon--indigo { background: #fff; }
 .dark .pdash-kpi--accent .pdash-kpi-icon--indigo { background: rgba(255, 255, 255, .1); }
+
+
+/* До инициализации Alpine показываем меню в полном виде — без мигания */
+@media (min-width: 1024px) {
+    html:not(.pdash-nav-ready) .fi-sidebar.fi-main-sidebar {
+        display: flex !important;
+        width: 236px !important;
+        padding: 20px 14px 16px !important;
+    }
+
+    html:not(.pdash-nav-ready) .fi-sidebar-item-label,
+    html:not(.pdash-nav-ready) .fi-sidebar-group-label,
+    html:not(.pdash-nav-ready) .pdash-side-brand .name,
+    html:not(.pdash-nav-ready) .fi-sidebar-item-badge-ctn,
+    html:not(.pdash-nav-ready) .fi-tenant-menu {
+        display: revert !important;
+    }
+
+    html:not(.pdash-nav-ready) .fi-sidebar-nav-groups,
+    html:not(.pdash-nav-ready) .fi-sidebar-item,
+    html:not(.pdash-nav-ready) .fi-sidebar-item-btn {
+        width: auto !important;
+        max-width: none !important;
+        margin-inline: 0 !important;
+    }
+
+    html:not(.pdash-nav-ready) .fi-sidebar-item-btn {
+        justify-content: flex-start !important;
+        padding-inline: 10px !important;
+    }
+
+    html:not(.pdash-nav-ready) .fi-topbar,
+    html:not(.pdash-nav-ready) .fi-main {
+        width: calc(100% - 236px) !important;
+        margin-inline-start: 236px !important;
+    }
+}
