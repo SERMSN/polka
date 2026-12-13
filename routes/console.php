@@ -16,3 +16,5 @@ Schedule::command('marketplace:sync')
 Schedule::command('alerts:generate')
     ->dailyAt('06:00')
     ->withoutOverlapping();
+
+Schedule::command('monitoring:prune')->dailyAt('03:30');

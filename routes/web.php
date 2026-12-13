@@ -18,7 +18,7 @@ Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
 
 Route::get('/seller/{seller:public_id}/reports/export', SellerReportExportController::class)
-    ->middleware('auth')
+    ->middleware(['auth', 'throttle:30,1'])
     ->name('seller.reports.export');
 
 Route::post('/webhooks/ozon', OzonWebhookController::class)
