@@ -3722,3 +3722,18 @@ body.pdash-nav-collapsed .fi-sidebar-item-btn {
 .dark .pdash-logo-accent { fill: #7c73ff; }
 
 .pdash-side-brand--word { gap: 0; }
+
+/* В свёрнутом меню показываем знак, т.к. название не помещается */
+.pdash-side-brand-mark { display: none; }
+
+body.pdash-nav-collapsed .pdash-side-brand,
+html.pdash-nav-collapsed-pre .pdash-side-brand {
+    justify-content: center;
+    margin-inline: 0;
+}
+
+body.pdash-nav-collapsed .pdash-side-brand-mark,
+html.pdash-nav-collapsed-pre .pdash-side-brand-mark {
+    display: grid;
+    place-items: center;
+}
