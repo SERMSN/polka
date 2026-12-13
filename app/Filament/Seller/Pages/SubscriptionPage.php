@@ -116,6 +116,31 @@ final class SubscriptionPage extends Page
                 ->all(),
             'trialDays' => $limits->onTrial($seller) ? $limits->trialDaysLeft($seller) : null,
             'plans' => Plan::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'nextPlan' => Plan::query()
+                ->where('is_active', true)
+                ->when($plan !== null, fn ($query) => $query->where('sort_order', '>', $plan->sort_order))
+                ->orderBy('sort_order')
+                ->first(),
+            'nextPlanGains' => $plan !== null
+                ? (function () use ($plan): array {
+                    $next = Plan::query()
+                        ->where('is_active', true)
+                        ->where('sort_order', '>', $plan->sort_order)
+                        ->orderBy('sort_order')
+                        ->first();
+
+                    if ($next === null) {
+                        return [];
+                    }
+
+                    return [
+                        'skus' => max(0, $next->limit('skus') - $plan->limit('skus')),
+                        'accounts' => max(0, $next->limit('accounts') - $plan->limit('accounts')),
+                        'users' => max(0, $next->limit('users') - $plan->limit('users')),
+                        'exports' => max(0, $next->limit('exports_per_month') - $plan->limit('exports_per_month')),
+                    ];
+                })()
+                : [],
             'formatMoney' => Money::format(...),
         ];
     }

@@ -159,8 +159,9 @@ final class WebhookEventsPage extends Page implements HasTable
                         ->label('Payload')
                         ->icon('heroicon-o-code-bracket')
                         ->modalHeading('Тело события')
-                        ->modalWidth('4xl')
+                        ->slideOver()
                         ->modalSubmitAction(false)
+                        ->modalCancelActionLabel('Закрыть')
                         ->modalContent(fn (MarketplaceWebhookEvent $event) => view('filament.marketplace.webhook-payload', ['event' => $event])),
                     Action::make('retry')
                         ->label('Повторить')

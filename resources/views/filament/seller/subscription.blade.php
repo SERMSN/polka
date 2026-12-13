@@ -70,6 +70,33 @@
         </div>
     </div>
 
+
+    @if ($nextPlan)
+        <div class="sub-next">
+            <div class="sub-next-head">
+                <div>
+                    <div class="sub-next-title">Что даст тариф «{{ $nextPlan->name }}»</div>
+                    <div class="sub-next-sub">Следующая ступень после «{{ $plan?->name ?? 'текущего' }}»</div>
+                </div>
+                <div class="sub-next-price">{{ $formatMoney($nextPlan->price_monthly) }} <span>/ мес</span></div>
+            </div>
+            <div class="sub-next-gains">
+                @if (($nextPlanGains['skus'] ?? 0) > 0)
+                    <span class="sub-gain">+{{ number_format($nextPlanGains['skus'], 0, ',', ' ') }} SKU</span>
+                @endif
+                @if (($nextPlanGains['accounts'] ?? 0) > 0)
+                    <span class="sub-gain">+{{ $nextPlanGains['accounts'] }} {{ trans_choice('магазин|магазина|магазинов', $nextPlanGains['accounts']) }}</span>
+                @endif
+                @if (($nextPlanGains['users'] ?? 0) > 0)
+                    <span class="sub-gain">+{{ $nextPlanGains['users'] }} {{ trans_choice('пользователь|пользователя|пользователей', $nextPlanGains['users']) }}</span>
+                @endif
+                @if (($nextPlanGains['exports'] ?? 0) > 0)
+                    <span class="sub-gain">+{{ $nextPlanGains['exports'] }} выгрузок</span>
+                @endif
+            </div>
+        </div>
+    @endif
+
     <div class="grid gap-4 lg:grid-cols-3">
         @foreach ($plans as $item)
             <div @class([

@@ -2930,3 +2930,112 @@ button.pdash-tbtn {
 .dark .report-btn--primary { background: #fff; color: #14161a; }
 
 .report-note { margin: 0; color: var(--polka-faint); font-size: 11px; }
+
+/* Настройки: карточки подключений */
+.accounts-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.account-card {
+    position: relative;
+    padding: 14px 16px 12px;
+    border: 1px solid var(--polka-line);
+    border-radius: var(--mk-radius);
+    background: var(--polka-card);
+    box-shadow: var(--polka-shadow-s);
+    overflow: hidden;
+}
+
+.account-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--mk-gray);
+}
+
+.account-card--ozon::before { background: var(--mk-ozon); }
+.account-card--wb::before { background: var(--mk-wb); }
+
+.account-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.account-card-name { margin-top: 8px; font-size: 13px; font-weight: 650; letter-spacing: -.01em; }
+.account-card-id { margin-top: 2px; color: var(--polka-muted); font-size: 10.5px; }
+.account-card-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; color: var(--polka-faint); font-size: 10.5px; }
+
+.account-chip {
+    padding: 2px 7px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.account-chip--ok { background: var(--polka-green-soft); color: var(--polka-green); }
+.account-chip--wait { background: var(--polka-amber-soft); color: var(--polka-amber); }
+
+/* Подписка: следующий тариф */
+.sub-next {
+    padding: 16px 18px;
+    border: 1px solid var(--polka-line);
+    border-radius: var(--mk-radius);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--polka-indigo) 6%, var(--polka-card)) 0%, var(--polka-card) 70%);
+    box-shadow: var(--polka-shadow-s);
+}
+
+.sub-next-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sub-next-title { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+.sub-next-sub { margin-top: 2px; color: var(--polka-muted); font-size: 11.5px; }
+.sub-next-price { font-size: 15px; font-weight: 680; letter-spacing: -.02em; white-space: nowrap; }
+.sub-next-price span { color: var(--polka-muted); font-size: 11px; font-weight: 500; }
+.sub-next-gains { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+.sub-gain {
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: var(--polka-indigo-soft);
+    color: var(--polka-indigo);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Мобильная нижняя навигация */
+.pdash-mobilenav { display: none; }
+
+@media (max-width: 1023px) {
+    .pdash-mobilenav {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 40;
+        display: flex;
+        align-items: stretch;
+        justify-content: space-around;
+        height: 60px;
+        padding-bottom: env(safe-area-inset-bottom);
+        border-top: 1px solid var(--polka-line);
+        background: color-mix(in srgb, var(--polka-card) 92%, transparent);
+        backdrop-filter: blur(14px);
+    }
+
+    .pdash-mobilenav-item {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border: 0;
+        background: transparent;
+        color: var(--polka-muted);
+        font: inherit;
+        font-size: 9.5px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .pdash-mobilenav-item svg { width: 19px; height: 19px; }
+    .pdash-mobilenav-item.is-on { color: var(--polka-indigo); }
+
+    .fi-main { padding-bottom: 70px; }
+}
