@@ -3157,3 +3157,22 @@ button.pdash-tbtn {
 .fi-sidebar-nav { row-gap: 2px !important; }
 .fi-sidebar-nav-groups { row-gap: 2px !important; }
 .fi-sidebar-item { padding-block: 1px; }
+
+/* Меню: кнопка не выходит за пределы пункта и не слипается с соседним */
+.fi-sidebar-item {
+    height: 34px !important;
+    padding-block: 0 !important;
+}
+
+.fi-sidebar-item-btn {
+    height: 34px !important;
+}
+
+.fi-sidebar-nav,
+.fi-sidebar-nav-groups {
+    row-gap: 4px !important;
+}
+
+body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
+    height: 34px !important;
+}
