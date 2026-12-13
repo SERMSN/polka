@@ -46,6 +46,7 @@ final class SellerPanelProvider extends PanelProvider
             ->collapsedSidebarWidth('58px')
             ->breadcrumbs(false)
             ->tenant(Seller::class, slugAttribute: 'public_id', ownershipRelationship: 'seller')
+            ->tenantMenu(false)
             ->tenantProfile(EditSellerProfile::class)
             ->tenantMiddleware([
                 ApplyTenantScopes::class,
