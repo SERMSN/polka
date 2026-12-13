@@ -25,7 +25,7 @@
                     <span class="pdash-delta pdash-delta--{{ $kpi['class'] }}">{{ $kpi['delta'] }}</span>
                     <span class="pdash-kpi-note">к прошлому периоду</span>
                 </div>
-                @php($gradientId = 'pdashSpark'.$loop->index)
+                @php $gradientId = 'pdashSpark'.$loop->index; @endphp
                 <svg class="pdash-spark" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
                     <defs>
                         <linearGradient id="{{ $gradientId }}" x1="0" y1="0" x2="0" y2="1">
@@ -41,15 +41,20 @@
     </div>
 
     <div class="pdash-row2">
-        <section class="pdash-panel" x-data="{ mode: 'revenue' }">
+        <section class="pdash-panel" x-data="{ mode: 'revenue', compare: false }">
             <div class="pdash-panel-head">
                 <div>
                     <div class="pdash-panel-title">Выручка и чистая прибыль</div>
                     <div class="pdash-panel-sub">по дням, {{ $periodLabel }}</div>
                 </div>
-                <div class="pdash-chart-tabs">
-                    <button type="button" x-on:click="mode = 'revenue'" x-bind:class="mode === 'revenue' && 'on'">Выручка</button>
-                    <button type="button" x-on:click="mode = 'profit'" x-bind:class="mode === 'profit' && 'on'">Прибыль</button>
+                <div class="pdash-chart-tools">
+                    <button type="button" class="pdash-compare" x-on:click="compare = ! compare" x-bind:class="compare && 'is-on'">
+                        Прошлый период
+                    </button>
+                    <div class="pdash-chart-tabs">
+                        <button type="button" x-on:click="mode = 'revenue'" x-bind:class="mode === 'revenue' && 'on'">Выручка</button>
+                        <button type="button" x-on:click="mode = 'profit'" x-bind:class="mode === 'profit' && 'on'">Прибыль</button>
+                    </div>
                 </div>
             </div>
             <div class="pdash-chart" data-chart-points="{{ json_encode($chart['points'], JSON_THROW_ON_ERROR) }}" data-chart-initial="{{ $chart['index'] }}">
@@ -64,6 +69,7 @@
                         <line x1="44" x2="850" y1="{{ $grid['y'] }}" y2="{{ $grid['y'] }}" stroke="var(--pdash-grid)" stroke-width="1" />
                         <text x="0" y="{{ $grid['y'] + 3.5 }}" font-size="10" fill="var(--pdash-axis)" font-family="Inter">{{ $grid['label'] }}</text>
                     @endforeach
+                    <path d="{{ $chart['previousPath'] }}" fill="none" stroke="var(--pdash-axis)" stroke-width="1.5" stroke-dasharray="4 4" x-bind:opacity="compare ? 0.75 : 0" />
                     <path d="{{ $chart['areaPath'] }}" fill="url(#pdashRevenueFill)" x-bind:opacity="mode === 'revenue' ? 1 : 0.15" />
                     <path d="{{ $chart['revenuePath'] }}" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" x-bind:opacity="mode === 'revenue' ? 1 : 0.3" />
                     <path d="{{ $chart['profitPath'] }}" fill="none" stroke="#0e9f6a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" x-bind:opacity="mode === 'profit' ? 1 : 0.4" />
@@ -87,7 +93,13 @@
         <section class="pdash-panel pdash-alerts">
             <div class="pdash-panel-head">
                 <div>
-                    <div class="pdash-panel-title">Требует внимания <span class="pdash-danger">{{ count($alerts) }}</span></div>
+                    <div class="pdash-panel-title">
+                        @if (count($alerts) > 0)
+                            Требует внимания <span class="pdash-danger">{{ count($alerts) }}</span>
+                        @else
+                            Всё под контролем
+                        @endif
+                    </div>
                     <div class="pdash-panel-sub">автоматические проверки</div>
                 </div>
                 <a class="pdash-link" href="{{ url('/seller/'.($seller?->public_id).'/stocks') }}">Все →</a>
@@ -117,8 +129,88 @@
                     </div>
                 </div>
             @empty
-                <div class="pdash-empty">Новых сигналов нет — всё под контролем.</div>
+                <div class="pdash-empty pdash-empty--ok">
+                    <div class="pdash-empty-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                    </div>
+                    <div class="pdash-empty-title">Новых сигналов нет</div>
+                    <div class="pdash-empty-text">Остатки, реклама и отзывы в норме — можно заниматься ростом.</div>
+                    <div class="pdash-empty-links">
+                        <a href="{{ url('/seller/'.($seller?->public_id).'/stocks') }}">Остатки</a>
+                        <a href="{{ url('/seller/'.($seller?->public_id).'/reviews') }}">Отзывы</a>
+                        <a href="{{ url('/seller/'.($seller?->public_id).'/advertising') }}">Реклама</a>
+                    </div>
+                </div>
             @endforelse
+        </section>
+    </div>
+
+    <div class="pdash-widgets">
+        <section class="pdash-panel pdash-widget">
+            <div class="pdash-widget-head">
+                <span class="pdash-panel-title">Каналы</span>
+                <span class="pdash-panel-sub">доля выручки</span>
+            </div>
+            @php
+                $channelTotal = collect($channels)->sum('revenue');
+                $channelColors = ['ozon' => '#005bff', 'wildberries' => '#cb11ab'];
+                $channelStops = [];
+                $channelAcc = 0.0;
+
+                foreach ($channels as $channel) {
+                    $from = $channelAcc;
+                    $channelAcc += (float) $channel['percent'];
+                    $channelStops[] = ($channelColors[$channel['code']] ?? '#a8adb5').' '.$from.'% '.$channelAcc.'%';
+                }
+            @endphp
+            <div class="pdash-widget-body">
+                <div class="pdash-donut-sm" style="background: conic-gradient({{ implode(', ', $channelStops) }})">
+                    <span>{{ $formatCompact($channelTotal) }}</span>
+                </div>
+                <div class="pdash-channel-list">
+                    @forelse ($channels as $channel)
+                        <div class="pdash-channel-row">
+                            <i class="mk-dot mk-dot--{{ $channel['code'] === 'ozon' ? 'ozon' : ($channel['code'] === 'wildberries' ? 'wb' : 'gray') }}"></i>
+                            <span class="nm">{{ $channel['name'] }}</span>
+                            <span class="pc">{{ number_format((float) $channel['percent'], 1, ',', ' ') }}%</span>
+                            <span class="vl">{{ $formatCompact($channel['revenue']) }}</span>
+                        </div>
+                    @empty
+                        <div class="pdash-empty">Нет данных за период.</div>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+
+        <section class="pdash-panel pdash-widget">
+            <div class="pdash-widget-head">
+                <span class="pdash-panel-title">Реклама</span>
+                <span class="pdash-panel-sub">ДРР и расход</span>
+            </div>
+            @php $drrTone = $summary['drr'] > 25 ? 'red' : ($summary['drr'] > 15 ? 'amber' : 'green'); @endphp
+            <div class="pdash-widget-body">
+                <div class="pdash-gauge pdash-gauge--{{ $drrTone }}" style="--p: {{ min(100, (float) $summary['drr'] / 25 * 100) }}">
+                    <span>{{ number_format((float) $summary['drr'], 1, ',', ' ') }}%</span>
+                </div>
+                <div class="pdash-widget-lines">
+                    <div class="pdash-widget-line"><span>Расход</span><b>{{ $formatMoney((int) $summary['ads']) }}</b></div>
+                    <div class="pdash-widget-line"><span>Порог</span><b>25%</b></div>
+                    <div class="pdash-widget-hint">дуга — запас до порога 25%</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="pdash-panel pdash-widget">
+            <div class="pdash-widget-head">
+                <span class="pdash-panel-title">Остатки</span>
+                <span class="pdash-panel-sub">склады и дефицит</span>
+            </div>
+            <div class="pdash-stock-list">
+                <div class="pdash-widget-line"><span><i class="mk-dot mk-dot--red"></i>Дефицит</span><b>{{ number_format((int) $stockSummary['deficit'], 0, ',', ' ') }} SKU</b></div>
+                <div class="pdash-widget-line"><span><i class="mk-dot mk-dot--amber"></i>В пути</span><b>{{ number_format((int) $stockSummary['transit'], 0, ',', ' ') }} шт.</b></div>
+                <div class="pdash-widget-line"><span><i class="mk-dot mk-dot--green"></i>Доступно</span><b>{{ number_format((int) $stockSummary['available'], 0, ',', ' ') }} шт.</b></div>
+                <div class="pdash-widget-line"><span>Средний запас</span><b>{{ number_format((float) $stockSummary['average_days'], 0, ',', ' ') }} дн.</b></div>
+            </div>
         </section>
     </div>
 
@@ -138,7 +230,7 @@
                     </thead>
                     <tbody>
                         @forelse ($topProducts as $row)
-                            @php($product = $row['product'])
+                            @php $product = $row['product']; @endphp
                             <tr>
                                 <td>
                                     <div class="pdash-product">
@@ -209,21 +301,46 @@
         </section>
     </div>
 
-    <div class="pdash-syncbar">
-        <span class="pdash-syncbar-text">
-            <i class="mk-dot mk-dot--green"></i><span class="ok">Синхронизировано</span>
-            · {{ $accountsCount }} {{ trans_choice('магазин|магазина|магазинов', $accountsCount) }} · Ozon и WB · {{ $updatedAt }}
-        </span>
-        <span class="pdash-syncbar-right">
-            @if (in_array('ozon', $marketplaceCodes, true))
-                <span class="pfoot-badge pfoot-badge--ozon" title="Ozon">O</span>
-            @endif
-            @if (in_array('wildberries', $marketplaceCodes, true))
-                <span class="pfoot-badge pfoot-badge--wb" title="Wildberries">W</span>
-            @endif
-            <span class="pfoot-badge pfoot-badge--count" title="Магазинов">{{ $accountsCount }}</span>
-            <a href="{{ url()->current() }}">Обновить</a>
-        </span>
+    <div class="pdash-row4">
+        <section class="pdash-panel">
+            <div class="pdash-panel-head">
+                <div>
+                    <div class="pdash-panel-title">Магазины</div>
+                    <div class="pdash-panel-sub">{{ $periodLabel }} · выручка и прибыль по кабинетам</div>
+                </div>
+                <a class="pdash-link" href="{{ url('/seller/'.($seller?->public_id).'/marketplace-accounts') }}">Настройки →</a>
+            </div>
+            <div class="pdash-table-wrap">
+                <table class="pdash-table pdash-stores-table">
+                    <thead>
+                        <tr><th>Магазин</th><th>Выручка</th><th>Прибыль</th><th>Маржа</th><th>Доля</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($accountBreakdown as $account)
+                            <tr>
+                                <td>
+                                    <div class="pdash-store-name">
+                                        <i class="mk-dot mk-dot--{{ $account['code'] === 'ozon' ? 'ozon' : ($account['code'] === 'wildberries' ? 'wb' : 'gray') }}"></i>
+                                        {{ $account['name'] }}
+                                    </div>
+                                </td>
+                                <td class="pdash-num">{{ $formatMoney((int) $account['revenue']) }}</td>
+                                <td class="pdash-num {{ $account['profit'] >= 0 ? 'pdash-positive' : 'pdash-negative' }}">{{ $formatMoney((int) $account['profit']) }}</td>
+                                <td class="pdash-num">{{ number_format((float) $account['margin'], 1, ',', ' ') }}%</td>
+                                <td>
+                                    <div class="pdash-store-share">
+                                        <span>{{ number_format((float) $account['share'], 1, ',', ' ') }}%</span>
+                                        <i><b style="width: {{ max(2, (float) $account['share']) }}%"></b></i>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5"><div class="pdash-empty">Пока нет данных по кабинетам.</div></td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </div>
 

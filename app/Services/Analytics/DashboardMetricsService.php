@@ -9,6 +9,7 @@ use App\Models\DailyAccountMetric;
 use App\Models\DailyProductMetric;
 use App\Models\DailySellerMetric;
 use App\Models\MarketplaceAccount;
+use App\Models\Stock;
 use App\Models\Seller;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -56,8 +57,86 @@ final class DashboardMetricsService
                 ),
                 'net_profit' => $this->delta($profit, $previousProfit),
             ],
+            'ads' => $ads,
             'series' => $this->series($current, $start, $end),
+            'previous_series' => $this->series($previous, $previousStart, $previousEnd),
             'period' => ['start' => $start->toDateString(), 'end' => $end->toDateString(), 'days' => $days],
+        ];
+    }
+
+    /**
+     * @return list<array{code: string, name: string, revenue: int, profit: int, percent: float}>
+     */
+    public function channelBreakdown(Seller $seller, int $days = 30, ?int $marketplaceId = null, ?CarbonImmutable $endDate = null): array
+    {
+        $end = $endDate ?? $this->latestDate($seller, $marketplaceId);
+        $start = $end->subDays($days - 1);
+
+        $rows = DB::table('daily_product_metrics as m')
+            ->join('products as p', 'p.id', '=', 'm.product_id')
+            ->join('marketplaces as mp', 'mp.id', '=', 'p.marketplace_id')
+            ->where('m.seller_id', $seller->id)
+            ->whereBetween('m.date', [$start->toDateString(), $end->toDateString()])
+            ->when($marketplaceId !== null, fn ($query) => $query->where('mp.id', $marketplaceId))
+            ->selectRaw('mp.code as code, mp.name as name, SUM(m.revenue) as revenue, SUM(m.net_profit) as profit')
+            ->groupBy('mp.code', 'mp.name')
+            ->orderByDesc('revenue')
+            ->get();
+
+        $total = (int) $rows->sum('revenue');
+
+        return $rows->map(fn ($row): array => [
+            'code' => (string) $row->code,
+            'name' => (string) $row->name,
+            'revenue' => (int) $row->revenue,
+            'profit' => (int) $row->profit,
+            'percent' => $total > 0 ? round((int) $row->revenue / $total * 100, 1) : 0.0,
+        ])->all();
+    }
+
+    /**
+     * @return list<array{name: string, code: string, revenue: int, profit: int, margin: float, share: float}>
+     */
+    public function accountBreakdown(Seller $seller, int $days = 30, ?int $marketplaceId = null, ?CarbonImmutable $endDate = null): array
+    {
+        $end = $endDate ?? $this->latestDate($seller, $marketplaceId);
+        $start = $end->subDays($days - 1);
+
+        $rows = DB::table('daily_account_metrics as m')
+            ->join('marketplace_accounts as a', 'a.id', '=', 'm.marketplace_account_id')
+            ->join('marketplaces as mp', 'mp.id', '=', 'a.marketplace_id')
+            ->where('m.seller_id', $seller->id)
+            ->whereBetween('m.date', [$start->toDateString(), $end->toDateString()])
+            ->when($marketplaceId !== null, fn ($query) => $query->where('mp.id', $marketplaceId))
+            ->selectRaw('a.name as name, mp.code as code, SUM(m.revenue) as revenue, SUM(m.net_profit) as profit')
+            ->groupBy('a.name', 'mp.code')
+            ->orderByDesc('revenue')
+            ->get();
+
+        $total = (int) $rows->sum('revenue');
+
+        return $rows->map(fn ($row): array => [
+            'name' => (string) $row->name,
+            'code' => (string) $row->code,
+            'revenue' => (int) $row->revenue,
+            'profit' => (int) $row->profit,
+            'margin' => (int) $row->revenue > 0 ? round((int) $row->profit / (int) $row->revenue * 100, 1) : 0.0,
+            'share' => $total > 0 ? round((int) $row->revenue / $total * 100, 1) : 0.0,
+        ])->all();
+    }
+
+    /**
+     * @return array{available: int, transit: int, deficit: int, average_days: float}
+     */
+    public function stockSummary(Seller $seller): array
+    {
+        $query = Stock::query()->where('seller_id', $seller->id);
+
+        return [
+            'available' => (int) (clone $query)->sum('available_quantity'),
+            'transit' => (int) (clone $query)->sum('in_transit_quantity'),
+            'deficit' => (clone $query)->where('days_of_stock', '<', 7)->count(),
+            'average_days' => round((float) (clone $query)->avg('days_of_stock'), 1),
         ];
     }
 

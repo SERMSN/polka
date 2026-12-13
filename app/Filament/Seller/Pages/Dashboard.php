@@ -67,6 +67,7 @@ final class Dashboard extends BaseDashboard
         $max = max(1, max([...$revenueRubles, ...$profitRubles]));
         $max = max(100_000, (int) (ceil($max / 50_000) * 50_000));
 
+        $previousPoints = SvgChart::points($summary['previous_series']['revenue'], 44, 850, 14, 234, $max * 100);
         $revenuePoints = SvgChart::points($series['revenue'], 44, 850, 14, 234, $max * 100);
         $profitPoints = SvgChart::points($series['profit'], 44, 850, 14, 234, $max * 100);
         $tooltipIndex = max(0, min((int) round(count($series['revenue']) * 0.7), count($series['revenue']) - 1));
@@ -86,10 +87,6 @@ final class Dashboard extends BaseDashboard
             'seller' => $seller,
             'userName' => (string) (auth()->user()?->name ?? ''),
             'today' => CarbonImmutable::now()->locale('ru')->translatedFormat('l, j F'),
-            'marketplaceCodes' => $seller
-                ? $seller->accounts()->with('marketplace')->get()
-                    ->pluck('marketplace.code')->filter()->unique()->values()->all()
-                : [],
             'trialEndsAt' => $seller?->trial_ends_at,
             'trialDaysLeft' => $seller?->trial_ends_at !== null
                 ? (int) now()->startOfDay()->diffInDays($seller->trial_ends_at->startOfDay(), false)
@@ -103,6 +100,7 @@ final class Dashboard extends BaseDashboard
             'kpis' => $this->kpis($summary),
             'chart' => [
                 'max' => $max,
+                'previousPath' => SvgChart::smoothPath($previousPoints),
                 'revenuePath' => SvgChart::smoothPath($revenuePoints),
                 'profitPath' => SvgChart::smoothPath($profitPoints),
                 'areaPath' => SvgChart::areaPath($revenuePoints, 248),
@@ -123,6 +121,9 @@ final class Dashboard extends BaseDashboard
             'structure' => $structure,
             'donutSegments' => SvgChart::donutSegments($structure),
             'topProducts' => $seller ? $service->topProducts($seller, $period, $marketplace?->id) : [],
+            'channels' => $seller ? $service->channelBreakdown($seller, $period, $marketplace?->id, $endDate) : [],
+            'stockSummary' => $seller ? $service->stockSummary($seller) : ['available' => 0, 'transit' => 0, 'deficit' => 0, 'average_days' => 0.0],
+            'accountBreakdown' => $seller ? $service->accountBreakdown($seller, $period, $marketplace?->id, $endDate) : [],
             'alerts' => $seller ? $service->attention($seller) : [],
             'formatMoney' => Money::format(...),
             'formatCompact' => Money::formatCompact(...),
