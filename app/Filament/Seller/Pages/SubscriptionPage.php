@@ -25,9 +25,9 @@ final class SubscriptionPage extends Page
 
     protected static ?string $slug = 'subscription';
 
-    protected static \UnitEnum|string|null $navigationGroup = 'Инструменты';
+    protected static \UnitEnum|string|null $navigationGroup = null;
 
-    protected static ?int $navigationSort = 36;
+    protected static ?int $navigationSort = 65;
 
     protected string $view = 'filament.seller.subscription';
 

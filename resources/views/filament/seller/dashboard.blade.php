@@ -1,6 +1,21 @@
 <div class="pdash">
     @include('filament.seller.dashboard-title', ['accountsCount' => $accountsCount, 'updatedAt' => $updatedAt])
 
+    @if ($trialDaysLeft !== null && $trialDaysLeft <= 7)
+        <div @class(['pdash-trial', 'pdash-trial--expired' => $trialDaysLeft <= 0])>
+            <div>
+                @if ($trialDaysLeft > 0)
+                    <strong>Пробный период заканчивается через {{ $trialDaysLeft }} {{ trans_choice('день|дня|дней', $trialDaysLeft) }}.</strong>
+                    <span>После окончания данные сохранятся, но синхронизация приостановится.</span>
+                @else
+                    <strong>Пробный период закончился.</strong>
+                    <span>Выберите тариф, чтобы вернуть синхронизацию и отчёты.</span>
+                @endif
+            </div>
+            <a href="{{ \App\Filament\Seller\Pages\SubscriptionPage::getUrl() }}">Выбрать тариф →</a>
+        </div>
+    @endif
+
     <div class="pdash-kpis">
         @foreach ($kpis as $kpi)
             <div class="pdash-kpi">

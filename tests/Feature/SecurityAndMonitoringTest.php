@@ -8,6 +8,8 @@ use App\Enums\MemberStatus;
 use App\Enums\SellerRole;
 use App\Models\AccessLog;
 use App\Models\PlatformError;
+use App\Filament\Seller\Pages\SubscriptionPage;
+use App\Filament\Seller\Resources\MarketplaceAccounts\MarketplaceAccountResource;
 use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -82,6 +84,60 @@ final class SecurityAndMonitoringTest extends TestCase
 
         $this->assertNotNull($route);
         $this->assertContains('throttle:30,1', $route->gatherMiddleware());
+    }
+
+
+    public function test_trial_ending_banner_is_shown_on_dashboard(): void
+    {
+        [$seller, $user] = $this->tenant();
+        $seller->update(['trial_ends_at' => now()->addDays(3)]);
+
+        $this->actingAs($user)
+            ->get('/seller/'.$seller->public_id)
+            ->assertOk()
+            ->assertSee('Пробный период заканчивается через 3');
+    }
+
+    public function test_access_log_csv_export_is_available_to_admins_only(): void
+    {
+        Role::query()->create(['name' => 'super_admin', 'guard_name' => 'web']);
+
+        $admin = User::factory()->create();
+        $admin->assignRole('super_admin');
+
+        [$seller, $sellerUser] = $this->tenant();
+
+        AccessLog::query()->create([
+            'user_id' => $sellerUser->id,
+            'seller_id' => $seller->id,
+            'method' => 'GET',
+            'path' => '/seller/'.$seller->public_id,
+            'status' => 200,
+            'ip' => '127.0.0.1',
+            'duration_ms' => 12,
+            'created_at' => now(),
+        ]);
+
+        $response = $this->actingAs($admin)->get('/admin/access-logs/export');
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('Пользователь', $csv);
+        $this->assertStringContainsString($sellerUser->email, $csv);
+        $this->assertStringContainsString('/seller/'.$seller->public_id, $csv);
+
+        $this->actingAs($sellerUser)->get('/admin/access-logs/export')->assertForbidden();
+    }
+
+    public function test_subscription_and_settings_are_in_main_navigation(): void
+    {
+        $this->assertNull(SubscriptionPage::getNavigationGroup());
+        $this->assertSame(65, SubscriptionPage::getNavigationSort());
+
+        $this->assertNull(MarketplaceAccountResource::getNavigationGroup());
+        $this->assertSame(999, MarketplaceAccountResource::getNavigationSort());
     }
 
     /**

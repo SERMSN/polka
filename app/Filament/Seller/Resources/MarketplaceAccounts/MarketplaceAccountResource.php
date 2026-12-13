@@ -30,9 +30,9 @@ final class MarketplaceAccountResource extends Resource
 
     protected static ?string $navigationLabel = 'Настройки';
 
-    protected static \UnitEnum|string|null $navigationGroup = 'Инструменты';
+    protected static \UnitEnum|string|null $navigationGroup = null;
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 999;
 
     protected static ?string $tenantOwnershipRelationshipName = 'seller';
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Admin\Pages;
 
 use App\Models\AccessLog;
+use Filament\Actions\Action;
 use App\Models\User;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -31,6 +32,24 @@ final class AccessLogsPage extends Page implements HasTable
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-finger-print';
 
     protected string $view = 'filament.admin.access-logs';
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('export')
+                ->label('Экспорт CSV')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->url(function (): string {
+                    $query = array_filter([
+                        'user_id' => data_get($this->tableFilters, 'user_id.value'),
+                        'method' => data_get($this->tableFilters, 'method.value'),
+                        'status' => data_get($this->tableFilters, 'status.value'),
+                    ], static fn ($value): bool => filled($value));
+
+                    return route('admin.access-logs.export', $query);
+                }),
+        ];
+    }
 
     public static function canAccess(): bool
     {

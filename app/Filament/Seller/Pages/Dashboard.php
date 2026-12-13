@@ -84,6 +84,10 @@ final class Dashboard extends BaseDashboard
 
         return [
             'seller' => $seller,
+            'trialEndsAt' => $seller?->trial_ends_at,
+            'trialDaysLeft' => $seller?->trial_ends_at !== null
+                ? (int) now()->startOfDay()->diffInDays($seller->trial_ends_at->startOfDay(), false)
+                : null,
             'period' => $period,
             'periodLabel' => mb_strtolower($filter->label()),
             'marketplace' => $marketplace,

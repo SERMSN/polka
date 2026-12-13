@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AdminAccessLogExportController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\RegisterSellerController;
@@ -16,6 +17,10 @@ Route::get('/register', [RegisterSellerController::class, 'create'])->name('regi
 Route::post('/register', [RegisterSellerController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
+
+Route::get('/admin/access-logs/export', AdminAccessLogExportController::class)
+    ->middleware('auth')
+    ->name('admin.access-logs.export');
 
 Route::get('/seller/{seller:public_id}/reports/export', SellerReportExportController::class)
     ->middleware(['auth', 'throttle:30,1'])
