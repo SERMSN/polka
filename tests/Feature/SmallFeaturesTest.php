@@ -71,9 +71,9 @@ final class SmallFeaturesTest extends TestCase
         [$user, $seller] = $this->tenant();
 
         $this->actingAs($user)
-            ->get('/seller/'.$seller->public_id.'/webhooks')
+            ->get('/seller/'.$seller->public_id.'/events')
             ->assertOk()
-            ->assertSee('Webhook-события');
+            ->assertSee('События обмена');
 
         $this->actingAs($user)
             ->get('/seller/'.$seller->public_id.'/marketplace-accounts')

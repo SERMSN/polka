@@ -22,6 +22,10 @@ Route::get('/admin/access-logs/export', AdminAccessLogExportController::class)
     ->middleware('auth')
     ->name('admin.access-logs.export');
 
+Route::get('/seller/{seller:public_id}/webhooks', fn (\App\Models\Seller $seller) => redirect('/seller/'.$seller->public_id.'/events'))
+    ->middleware('auth')
+    ->name('seller.events.legacy');
+
 Route::get('/seller/{seller:public_id}/reports/export', SellerReportExportController::class)
     ->middleware(['auth', 'throttle:30,1'])
     ->name('seller.reports.export');

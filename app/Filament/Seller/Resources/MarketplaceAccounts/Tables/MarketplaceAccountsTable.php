@@ -221,7 +221,7 @@ final class MarketplaceAccountsTable
                                 ->send();
                         }),
                     Action::make('webhookEvents')
-                        ->label('Webhooks')
+                        ->label('События')
                         ->icon('heroicon-o-bolt')
                         ->url(fn (MarketplaceAccount $record): string => WebhookEventsPage::getUrl([
                             'account' => $record->id,

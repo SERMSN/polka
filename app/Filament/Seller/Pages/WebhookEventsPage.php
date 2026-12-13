@@ -8,6 +8,7 @@ use App\Jobs\ProcessMarketplaceWebhookEventJob;
 use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceWebhookEvent;
 use App\Models\Seller;
+use App\Support\Ui\EventDescription;
 use App\Support\Ui\MarketplaceDot;
 use App\Support\Navigation\PolkaIcons;
 use BackedEnum;
@@ -28,11 +29,11 @@ final class WebhookEventsPage extends Page implements HasTable
 {
     use InteractsWithTable;
 
-    protected static ?string $title = 'Webhook-события';
+    protected static ?string $title = 'События обмена';
 
-    protected static ?string $navigationLabel = 'Webhooks';
+    protected static ?string $navigationLabel = 'События';
 
-    protected static ?string $slug = 'webhooks';
+    protected static ?string $slug = 'events';
 
     protected static \UnitEnum|string|null $navigationGroup = 'Инструменты';
 
@@ -55,7 +56,7 @@ final class WebhookEventsPage extends Page implements HasTable
 
         $count = MarketplaceWebhookEvent::query()
             ->where('seller_id', $seller->id)
-            ->where('status', 'failed')
+            ->whereIn('status', ['failed', 'skipped'])
             ->count();
 
         return $count > 0 ? (string) $count : null;
@@ -76,14 +77,21 @@ final class WebhookEventsPage extends Page implements HasTable
                     ->with('account.marketplace')
                     ->where('seller_id', $sellerId)
                     ->when($this->accountFilter() > 0, fn (Builder $query): Builder => $query->where('marketplace_account_id', $this->accountFilter()))
+                    ->when(
+                        $this->viewMode() === 'problems',
+                        fn (Builder $query): Builder => $query->whereIn('status', ['failed', 'skipped']),
+                    )
+                    ->when(
+                        $this->viewMode() === 'processed',
+                        fn (Builder $query): Builder => $query->where('status', 'processed'),
+                    )
             )
             ->columns([
                 TextColumn::make('event_type')
                     ->label('Событие')
                     ->searchable()
-                    ->description(fn (MarketplaceWebhookEvent $event): ?string => $event->external_event_id !== null
-                        ? '#'.$event->external_event_id
-                        : null),
+                    ->getStateUsing(fn (MarketplaceWebhookEvent $event): string => EventDescription::title($event))
+                    ->description(fn (MarketplaceWebhookEvent $event): string => EventDescription::description($event)),
                 TextColumn::make('account.name')
                     ->label('Кабинет')
                     ->placeholder('—')
@@ -156,7 +164,7 @@ final class WebhookEventsPage extends Page implements HasTable
             ->actions([
                 ActionGroup::make([
                     Action::make('payload')
-                        ->label('Payload')
+                        ->label('Технические детали')
                         ->icon('heroicon-o-code-bracket')
                         ->modalHeading('Тело события')
                         ->slideOver()
@@ -189,6 +197,25 @@ final class WebhookEventsPage extends Page implements HasTable
             ]);
     }
 
+    public function viewMode(): string
+    {
+        $value = (string) request()->query('view', '');
+
+        if (in_array($value, ['problems', 'all', 'processed'], true)) {
+            return $value;
+        }
+
+        return $this->failedCount() > 0 ? 'problems' : 'all';
+    }
+
+    private function failedCount(): int
+    {
+        return MarketplaceWebhookEvent::query()
+            ->where('seller_id', $this->sellerId())
+            ->whereIn('status', ['failed', 'skipped'])
+            ->count();
+    }
+
     private function sellerId(): int
     {
         $seller = Filament::getTenant();
@@ -210,8 +237,10 @@ final class WebhookEventsPage extends Page implements HasTable
         $query = MarketplaceWebhookEvent::query()->where('seller_id', $sellerId);
 
         return [
+            'viewMode' => $this->viewMode(),
             'totalEvents' => (clone $query)->count(),
             'failedEvents' => (clone $query)->where('status', 'failed')->count(),
+            'problemEvents' => (clone $query)->whereIn('status', ['failed', 'skipped'])->count(),
             'processedEvents' => (clone $query)->where('status', 'processed')->count(),
             'skippedEvents' => (clone $query)->where('status', 'skipped')->count(),
         ];

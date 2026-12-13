@@ -18,5 +18,17 @@
         </div>
     </div>
 
+    <div class="events-chips">
+        <a href="{{ request()->fullUrlWithQuery(['view' => 'problems']) }}" @class(['events-chip', 'is-on' => $viewMode === 'problems'])>
+            Проблемы <b>{{ $problemEvents }}</b>
+        </a>
+        <a href="{{ request()->fullUrlWithQuery(['view' => 'all']) }}" @class(['events-chip', 'is-on' => $viewMode === 'all'])>
+            Все <b>{{ $totalEvents }}</b>
+        </a>
+        <a href="{{ request()->fullUrlWithQuery(['view' => 'processed']) }}" @class(['events-chip', 'is-on' => $viewMode === 'processed'])>
+            Обработано <b>{{ $processedEvents }}</b>
+        </a>
+    </div>
+
     {{ $this->table }}
 </x-filament-panels::page>

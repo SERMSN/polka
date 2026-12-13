@@ -3252,3 +3252,41 @@ body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-sidebar-item-btn {
     .ue-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ue-legend { grid-template-columns: 1fr; }
 }
+
+/* События обмена: быстрые фильтры */
+.events-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.events-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--polka-line);
+    border-radius: 10px;
+    background: var(--polka-card);
+    color: var(--polka-ink2);
+    font-size: 12px;
+    font-weight: 550;
+    text-decoration: none;
+}
+
+.events-chip b {
+    color: var(--polka-muted);
+    font-size: 10.5px;
+    font-weight: 650;
+}
+
+.events-chip.is-on {
+    background: var(--polka-ink);
+    border-color: var(--polka-ink);
+    color: #fff;
+}
+
+.events-chip.is-on b { color: rgba(255, 255, 255, .65); }
+.dark .events-chip.is-on { background: #fff; border-color: #fff; color: #14161a; }
+.dark .events-chip.is-on b { color: rgba(20, 22, 26, .55); }

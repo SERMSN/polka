@@ -29,7 +29,7 @@
         str_contains($route, 'marketplace-accounts') => 'Настройки',
         str_contains($route, 'sync-runs') => 'Синхронизации',
         str_contains($route, 'reconciliations') => 'Сверки',
-        str_contains($route, 'webhooks') => 'Webhooks',
+        str_contains($route, 'events') => 'События',
         str_contains($route, 'subscription') => 'Подписка',
         str_contains($route, 'alerts') => 'Алерты',
         str_contains($route, 'reviews') => 'Отзывы',
