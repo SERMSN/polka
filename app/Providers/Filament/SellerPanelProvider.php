@@ -61,7 +61,7 @@ final class SellerPanelProvider extends PanelProvider
                 'info' => Color::Sky,
             ])
             ->font('Inter')
-            ->brandName('полка.')
+            ->brandName('myPolka.')
             ->favicon(asset('favicon.svg'))
             ->viteTheme('resources/css/filament/seller/theme.css')
             ->darkMode()

@@ -38,7 +38,7 @@ final class AdminPanelProvider extends PanelProvider
                 'info' => Color::Sky,
             ])
             ->font('Inter')
-            ->brandName('полка. admin')
+            ->brandName('myPolka. admin')
             ->favicon(asset('favicon.svg'))
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->darkMode()

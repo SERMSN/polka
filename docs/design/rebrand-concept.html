@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>myPolka — варианты логотипа</title>
+<style>
+:root{--paper:#f6f5f2;--card:#fff;--line:#e7e4dd;--ink:#14161a;--ink2:#4f545d;--muted:#8b9099;--faint:#b3b7bd;--indigo:#4f46e5;--indigo-soft:#eef0ff;--font:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#d9d7d2;font-family:var(--font);color:var(--ink)}
+.canvas{display:flex;flex-direction:column;gap:32px;align-items:center;padding:40px 0 60px}
+.board{width:1440px;background:var(--paper);border-radius:22px;padding:34px 40px;box-shadow:0 30px 60px -40px rgba(0,0,0,.4)}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.03em}
+.lede{margin:0 0 26px;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stage{display:flex;align-items:center;justify-content:center;height:110px;border-radius:14px;background:var(--paper)}
+.stage.dark{background:#0e1013}
+.lockup{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.lockup .word{font-size:26px;font-weight:700;letter-spacing:-.04em}
+.lockup .my{color:var(--indigo);font-weight:600}
+.lockup .dot{color:var(--indigo)}
+.stage.dark .lockup{color:#fff}
+.stage.dark .lockup .my{color:#a9a1ff}
+.icon{width:40px;height:40px;border-radius:13px;background:var(--ink);display:grid;place-items:center;position:relative;color:#fff}
+.icon.small{width:32px;height:32px;border-radius:10px}
+.icon .m{font-size:19px;font-weight:700;letter-spacing:-.06em;line-height:1}
+.icon .dotp{position:absolute;right:7px;top:7px;width:5px;height:5px;border-radius:50%;background:#7c73ff}
+.icon .shelf{position:absolute;left:9px;right:9px;bottom:9px;height:3px;border-radius:2px;background:#7c73ff}
+.icon.mp{font-size:15px;font-weight:700;letter-spacing:-.08em}
+.icon.mp i{color:#8f88ff;font-style:normal}
+.foot{color:var(--muted);font-size:11px;line-height:1.5}
+.fav-row{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+.fav{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:11px}
+.fav .box{display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px}
+.fav .darkbox{background:#0e1013;border-color:#272b33}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:10px 10px 0 0;background:var(--card);font-size:12px;color:var(--ink2)}
+.ctx{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.mock{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.mock-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.mock-top .links{margin-left:auto;display:flex;gap:14px;color:var(--muted);font-size:11px}
+.mock-side{display:flex;gap:12px;padding:14px}
+.mock-nav{width:170px;background:var(--paper);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--ink2)}
+.mock-nav b{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;background:var(--indigo-soft);color:var(--indigo);font-weight:600}
+.mock-body{flex:1;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.mock-line{height:10px;border-radius:4px;background:var(--paper)}
+.mock-line.w60{width:60%}.mock-line.w40{width:40%}.mock-line.w80{width:80%}
+.note{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.6}
+.note b{color:var(--ink2)}
+.badge{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--indigo-soft);color:var(--indigo);font-size:10px;font-weight:650}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+<section class="board" id="logos">
+  <h1>myPolka — варианты логотипа</h1>
+  <p class="lede">Домен: <span class="badge">mypolka.su</span> · палитра сохраняется: ink, индиго, бумага. Показаны на светлом и тёмном фоне.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>1 · Слово</h2>
+      <div class="stage"><div class="lockup"><span class="word"><span class="my">my</span>Polka<span class="dot">.</span></span></div></div>
+      <div class="stage dark"><div class="lockup"><span class="word"><span class="my">my</span>Polka<span class="dot">.</span></span></div></div>
+      <div class="foot">Только шрифт, без знака. Максимально чисто и быстро узнаётся, но слабее работает в favicon.</div>
+    </div>
+    <div class="card">
+      <h2>2 · Полка → «m»</h2>
+      <div class="stage"><div class="lockup"><span class="icon"><span class="m">m</span><span class="shelf"></span></span><span class="word"><span class="my">my</span>Polka</span></div></div>
+      <div class="stage dark"><div class="lockup"><span class="icon"><span class="m">m</span><span class="shelf"></span></span><span class="word"><span class="my">my</span>Polka</span></div></div>
+      <div class="foot">Сохраняет метафору полки: буква «m» стоит на полке-акценте. Хорошо масштабируется в favicon.</div>
+    </div>
+    <div class="card">
+      <h2>3 · Монограмма mP</h2>
+      <div class="stage"><div class="lockup"><span class="icon"><span class="mp"><i>m</i>P</span></span><span class="word"><span class="my">my</span>Polka</span></div></div>
+      <div class="stage dark"><div class="lockup"><span class="icon"><span class="mp"><i>m</i>P</span></span><span class="word"><span class="my">my</span>Polka</span></div></div>
+      <div class="foot">Строгий знак для документов, счетов и аватарок. В 16 px читается хуже, чем «m».</div>
+    </div>
+    <div class="card">
+      <h2>4 · m + точка</h2>
+      <div class="stage"><div class="lockup"><span class="icon"><span class="m">m</span><span class="dotp"></span></span><span class="word"><span class="my">my</span>Polka</span></div></div>
+      <div class="stage dark"><div class="lockup"><span class="icon"><span class="m">m</span><span class="dotp"></span></span><span class="word"><span class="my">my</span>Polka</span></div></div>
+      <div class="foot">Минимальный знак: «m» и индиго-точка как отсылка к «my». Нейтрально, легко анимировать.</div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="favicons">
+  <h1>Favicon и знак в малых размерах</h1>
+  <p class="lede">Проверка читаемости: 64 → 32 → 16 px на светлой и тёмной вкладке, плюс макет вкладки браузера.</p>
+  <div class="fav-row">
+    <div class="fav"><div class="box"><span class="icon"><span class="m">m</span><span class="shelf"></span></span></div>64 · вариант 2</div>
+    <div class="fav"><div class="box"><span class="icon small"><span class="m" style="font-size:15px">m</span><span class="shelf" style="left:7px;right:7px;bottom:7px;height:2px"></span></span></div>32</div>
+    <div class="fav"><div class="box"><span class="icon" style="width:16px;height:16px;border-radius:5px"><span class="m" style="font-size:9px">m</span></span></div>16</div>
+    <div class="fav"><div class="box darkbox"><span class="icon"><span class="m">m</span><span class="shelf"></span></span></div>64 · тёмная</div>
+    <div class="fav"><div class="box"><span class="icon"><span class="m">m</span><span class="dotp"></span></span></div>64 · вариант 4</div>
+    <div class="fav"><div class="box"><span class="icon"><span class="mp"><i>m</i>P</span></span></div>64 · вариант 3</div>
+  </div>
+  <div style="margin-top:20px" class="tab"><span class="icon small"><span class="m" style="font-size:15px">m</span><span class="shelf" style="left:7px;right:7px;bottom:7px;height:2px"></span></span> myPolka — аналитика для селлеров</div>
+</section>
+
+<section class="board" id="context">
+  <h1>Как это выглядит в интерфейсе</h1>
+  <p class="lede">Лендинг и кабинет — вариант 2 (полка→m), как наиболее узнаваемый.</p>
+  <div class="ctx">
+    <div class="mock">
+      <div class="mock-top">
+        <span class="lockup" style="gap:8px"><span class="icon small"><span class="m" style="font-size:15px">m</span><span class="shelf" style="left:7px;right:7px;bottom:7px;height:2px"></span></span><span class="word" style="font-size:15px"><span class="my">my</span>Polka</span></span>
+        <span class="links"><span>Возможности</span><span>Тарифы</span><span>FAQ</span></span>
+      </div>
+      <div style="height:150px;background:linear-gradient(180deg,#f4f3ff,#fff);display:flex;align-items:center;padding:20px">
+        <div style="max-width:70%">
+          <div style="font-size:9px;color:#8b9099;letter-spacing:.14em;text-transform:uppercase">Аналитика для селлеров</div>
+          <div style="font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:5px">Считайте прибыль,<br>а не оборот</div>
+        </div>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="mock-side">
+        <div class="mock-nav">
+          <div style="display:flex;align-items:center;gap:7px;padding:2px 6px 10px"><span class="icon small" style="width:24px;height:24px;border-radius:8px"><span class="m" style="font-size:11px">m</span></span><b style="background:none;padding:0;color:var(--ink);font-size:13px"><span style="color:var(--indigo)">my</span>Polka</b></div>
+          <b>Обзор</b><span>Товары</span><span>Реклама</span><span>Остатки</span><span>Цены</span><span>Отзывы</span><span>Алерты</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-line w40" style="height:14px"></div>
+          <div class="mock-line w80"></div>
+          <div class="mock-line w60"></div>
+          <div class="mock-line w80"></div>
+          <div class="mock-line w40"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>Что это значит:</b> «my» — индиго и строчное, «Polka» — основной ink. Точка после слова остаётся как фирменный знак. Для favicon используется знак «m на полке»: он читается даже в 16 px, в отличие от полного слова.</p>
+</section>
+
+<div style="width:1440px;color:#6f747c;font-size:12px">Эскиз, не реализация. Все макеты — статичный HTML, проект приложения не изменялся.</div>
+</div>
+</body>
+</html>

@@ -3,11 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Полка — аналитика для селлеров Ozon и Wildberries')</title>
+    <title>@yield('title', 'myPolka — аналитика для селлеров Ozon и Wildberries')</title>
     <meta name="description" content="@yield('description', 'Считайте прибыль, а не оборот. Аналитика Ozon и Wildberries: выручка, маржа, остатки, реклама и финансы в одном окне.')">
-    <meta property="og:title" content="@yield('title', 'Полка — аналитика для селлеров Ozon и Wildberries')">
+    <meta property="og:title" content="@yield('title', 'myPolka — аналитика для селлеров Ozon и Wildberries')">
     <meta property="og:description" content="@yield('description', 'Считайте прибыль, а не оборот. Аналитика Ozon и Wildberries в одном окне.')">
     <meta property="og:type" content="website">
+    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <link rel="canonical" href="{{ url()->current() }}">
     <meta name="theme-color" content="#14161a">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">

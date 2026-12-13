@@ -1,6 +1,6 @@
 @extends('layouts.landing')
 
-@section('title', 'Регистрация — Полка')
+@section('title', 'Регистрация — myPolka')
 @section('description', 'Создайте кабинет селлера в «Полке»: 14 дней бесплатно, Ozon и WB в одном окне.')
 
 @section('content')

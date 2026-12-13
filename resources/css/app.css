@@ -1405,3 +1405,7 @@ body.landing-body {
         gap: 12px;
     }
 }
+
+.brand-my { color: var(--indigo); font-weight: 600; }
+
+.brand-mark { color: var(--card); }

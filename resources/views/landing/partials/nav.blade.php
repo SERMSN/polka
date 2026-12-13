@@ -1,14 +1,13 @@
 <header class="landing-nav">
     <div style="display:flex;align-items:center">
-        <a class="brand" href="{{ route('landing') }}" aria-label="Полка — на главную">
+        <a class="brand" href="{{ route('landing') }}" aria-label="myPolka — на главную">
             <span class="brand-mark">
                 <svg viewBox="0 0 30 30" fill="none" aria-hidden="true">
-                    <rect x="4" y="5" width="22" height="6" rx="2" fill="currentColor" style="color:var(--card)"/>
-                    <rect x="4" y="15" width="14" height="6" rx="2" fill="currentColor" style="color:var(--card);opacity:.55"/>
-                    <rect x="21" y="15" width="5" height="6" rx="2" fill="var(--indigo)"/>
+                    <path d="M8 21.5V13.8a3.4 3.4 0 0 1 6.8 0V21.5M14.8 13.8a3.4 3.4 0 0 1 6.8 0V21.5" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="7.4" y="24" width="15.2" height="2.3" rx="1.15" fill="var(--indigo)"/>
                 </svg>
             </span>
-            <span>полка<span class="brand-dot">.</span></span>
+            <span><span class="brand-my">my</span>Polka<span class="brand-dot">.</span></span>
         </a>
         <nav class="nav-links" aria-label="Основная навигация">
             <a href="#features">Возможности</a>

@@ -1,5 +1,5 @@
 @extends('layouts.landing')
-@section('title', 'Оферта — Полка')
+@section('title', 'Оферта — myPolka')
 @section('content')
     <div class="landing-wrap">
         <div class="auth-shell" style="place-items:start stretch;max-width:920px;margin:0 auto;display:block">

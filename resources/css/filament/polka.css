@@ -3709,3 +3709,14 @@ body.pdash-nav-collapsed .fi-sidebar-item-btn {
         padding-inline: 0 !important;
     }
 }
+
+/* myPolka: знак и словесный логотип */
+.pdash-side-brand .name em {
+    font-style: normal;
+    color: var(--polka-indigo);
+    font-weight: 600;
+}
+
+.dark .pdash-logo-mark { fill: #4f46e5; }
+.dark .pdash-logo-stroke { stroke: #ffffff; }
+.dark .pdash-logo-accent { fill: #c7c4ff; }

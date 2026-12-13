@@ -1,6 +1,6 @@
 @extends('layouts.landing')
 
-@section('title', 'Полка — считайте прибыль, а не оборот')
+@section('title', 'myPolka — считайте прибыль, а не оборот')
 
 @section('content')
     <div class="landing-wrap">
